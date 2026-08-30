@@ -17,8 +17,3 @@ Sistema web para controle de veículos, movimentações entre sedes e entregas p
 - MySQL Server
 - Um e-mail SMTP para enviar ativações (ex.: Gmail com senha de aplicativo)
 
-## Instalação
-
-```powershell
-pip install -r requirements.txt
-```
