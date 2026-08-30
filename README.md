@@ -23,9 +23,9 @@ Sistema web para controle de veículos, movimentações entre sedes e deliveries
 pip install -r requirements.txt
 ```
 
-Crie o banco `lions_seminovos` no MySQL Workbench usando o arquivo [database lions.sql](database%20lions.sql).
+Criei o banco `lions_seminovos` no MySQL Workbench usando o arquivo [database lions.sql](database%20lions.sql).
 
-Crie um arquivo `.env` na raiz do projeto:
+Criei um arquivo `.env` na raiz do projeto:
 
 ```env
 SECRET_KEY=uma-chave-longa-e-aleatoria
@@ -43,21 +43,7 @@ SMTP_PASSWORD=SUA_SENHA_DE_APLICATIVO
 SMTP_FROM=seuemail@gmail.com
 ```
 
-> Nunca envie o arquivo `.env` para o GitHub. Ele contém credenciais.
 
-## Executar
-
-```powershell
-python server.py
-```
-
-Abra [http://127.0.0.1:5000](http://127.0.0.1:5000) no navegador. Não abra os arquivos da pasta `templates` diretamente, pois recursos como cadastro, e-mail e câmera dependem do servidor Flask.
-
-## Estrutura
-
-```text
-server.py            Backend Flask e conexão MySQL
-templates/index.html Tela de login
 templates/cadastro.html Tela de cadastro
 templates/app.html   Aplicação de controle de veículos
 database lions.sql   Estrutura do banco MySQL
