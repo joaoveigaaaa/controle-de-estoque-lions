@@ -41,10 +41,3 @@ SMTP_PORT=587
 SMTP_USERNAME=seuemail@gmail.com
 SMTP_PASSWORD=SUA_SENHA_DE_APLICATIVO
 SMTP_FROM=seuemail@gmail.com
-```
-
-
-templates/cadastro.html Tela de cadastro
-templates/app.html   Aplicação de controle de veículos
-database lions.sql   Estrutura do banco MySQL
-```
