@@ -1,0 +1,5473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Lions Seminovos | Controle de Veículos</title>
+
+
+    <!-- =====================================================
+         FONTE
+    ====================================================== -->
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+
+    <!-- =====================================================
+         TESSERACT OCR
+    ====================================================== -->
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js">
+    </script>
+
+
+    <style>
+
+        /* =====================================================
+           RESET
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+
+        body {
+            font-family: "Inter", sans-serif;
+
+            background: #f5f6f8;
+
+            color: #202124;
+
+            min-height: 100vh;
+        }
+
+
+        button,
+        input,
+        select {
+            font-family: inherit;
+        }
+
+
+        /* =====================================================
+           APP
+        ===================================================== */
+
+        .app {
+            min-height: 100vh;
+            display: flex;
+        }
+
+
+        /* =====================================================
+           SIDEBAR
+        ===================================================== */
+
+        .sidebar {
+            width: 250px;
+
+            min-height: 100vh;
+
+            position: fixed;
+
+            left: 0;
+            top: 0;
+            bottom: 0;
+
+            background: #e60000;
+
+            padding: 28px 18px;
+
+            color: white;
+
+            display: flex;
+
+            flex-direction: column;
+
+            z-index: 100;
+        }
+
+
+        .logo {
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            margin-bottom: 45px;
+        }
+
+
+        .logo img {
+            width: 150px;
+
+            max-width: 100%;
+
+            display: block;
+        }
+
+
+        .menu-title {
+            color: rgba(255,255,255,0.65);
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            letter-spacing: 0.8px;
+
+            text-transform: uppercase;
+
+            margin-bottom: 12px;
+
+            padding-left: 12px;
+        }
+
+
+        .menu-item {
+            width: 100%;
+
+            min-height: 48px;
+
+            padding: 0 14px;
+
+            margin-bottom: 7px;
+
+            border-radius: 9px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            color: white;
+
+            text-decoration: none;
+
+            font-size: 13px;
+
+            font-weight: 500;
+
+            transition: 0.2s ease;
+
+            border: none;
+
+            background: transparent;
+
+            cursor: pointer;
+
+            text-align: left;
+        }
+
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: rgba(255,255,255,0.15);
+        }
+
+
+        .menu-icon {
+            display: none;
+        }
+
+
+        .sidebar-navigation {
+            display: flex;
+
+            flex: 1;
+
+            flex-direction: column;
+        }
+
+
+        .menu-toggle {
+            display: none;
+        }
+
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .main {
+            width: calc(100% - 250px);
+
+            margin-left: 250px;
+
+            min-height: 100vh;
+
+            padding:
+                30px
+                40px
+                50px;
+        }
+
+
+        /* =====================================================
+           TOPBAR
+        ===================================================== */
+
+        .topbar {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+
+            margin-bottom: 30px;
+        }
+
+
+        .page-title h1 {
+            font-size: 27px;
+
+            font-weight: 700;
+
+            letter-spacing: -0.5px;
+
+            margin-bottom: 6px;
+        }
+
+
+        .page-title p {
+            color: #7b7f87;
+
+            font-size: 14px;
+        }
+
+
+        .user-area {
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+        }
+
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+
+            border-radius: 50%;
+
+            background: #e60000;
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 13px;
+
+            font-weight: 700;
+        }
+
+
+        .user-info strong {
+            display: block;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            margin-bottom: 3px;
+        }
+
+
+        .user-info span {
+            color: #8c9098;
+
+            font-size: 11px;
+        }
+
+
+        /* =====================================================
+           SECTION
+        ===================================================== */
+
+        .section-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: end;
+
+            gap: 20px;
+
+            margin-bottom: 17px;
+        }
+
+
+        .section-header h2 {
+            font-size: 19px;
+
+            font-weight: 700;
+
+            margin-bottom: 4px;
+        }
+
+
+        .section-header p {
+            font-size: 12px;
+
+            color: #8b8f97;
+        }
+
+
+        /* =====================================================
+           SEDES
+        ===================================================== */
+
+        .branches {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, minmax(0, 1fr));
+
+            gap: 17px;
+
+            margin-bottom: 32px;
+        }
+
+
+        .branch-card {
+            background: white;
+
+            border:
+                2px solid
+                transparent;
+
+            border-radius: 14px;
+
+            padding: 20px;
+
+            cursor: pointer;
+
+            transition:
+                transform .2s ease,
+                border-color .2s ease,
+                box-shadow .2s ease;
+
+            box-shadow:
+                0 4px 15px
+                rgba(0,0,0,0.03);
+        }
+
+
+        .branch-card:hover {
+            transform: translateY(-2px);
+
+            border-color: #f0aaaa;
+        }
+
+
+        .branch-card.selected {
+            border-color: #e60000;
+
+            box-shadow:
+                0 8px 25px
+                rgba(230,0,0,0.08);
+        }
+
+
+        .branch-top {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 17px;
+        }
+
+
+        .branch-icon {
+            width: 43px;
+            height: 43px;
+
+            border-radius: 10px;
+
+            background: #fff1f1;
+
+            color: #e60000;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 12px;
+
+            font-weight: 700;
+        }
+
+
+        .branch-status {
+            padding:
+                5px 8px;
+
+            border-radius: 20px;
+
+            background: #e9f7ee;
+
+            color: #258044;
+
+            font-size: 10px;
+
+            font-weight: 600;
+        }
+
+
+        .branch-card h3 {
+            font-size: 16px;
+
+            font-weight: 600;
+
+            margin-bottom: 5px;
+        }
+
+
+        .branch-card p {
+            font-size: 12px;
+
+            color: #898d95;
+
+            margin-bottom: 14px;
+        }
+
+
+        .branch-cars {
+            font-size: 13px;
+
+            font-weight: 600;
+
+            color: #e60000;
+        }
+
+
+        /* =====================================================
+           VEÍCULOS
+        ===================================================== */
+
+        .vehicle-area {
+            background: white;
+
+            border-radius: 14px;
+
+            border:
+                1px solid
+                #ededed;
+
+            padding: 24px;
+
+            box-shadow:
+                0 4px 15px
+                rgba(0,0,0,0.03);
+        }
+
+
+        .vehicle-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+
+            margin-bottom: 22px;
+
+            flex-wrap: wrap;
+        }
+
+
+        .vehicle-header h2 {
+            font-size: 19px;
+
+            font-weight: 700;
+        }
+
+
+        .current-branch-wrapper {
+            font-size: 12px;
+
+            color: #858990;
+        }
+
+
+        .current-branch {
+            color: #e60000;
+
+            font-weight: 700;
+        }
+
+
+        .header-actions {
+            display: flex;
+
+            align-items: center;
+
+            gap: 20px;
+
+            flex-wrap: wrap;
+        }
+
+
+        /* =====================================================
+           ADICIONAR VEÍCULO
+        ===================================================== */
+
+        .add-button {
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            height: 42px;
+
+            padding:
+                0 16px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            background: #e60000;
+
+            color: white;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: 0.2s ease;
+
+            white-space: nowrap;
+        }
+
+
+        .add-button:hover {
+            background: #c90000;
+        }
+
+
+        .add-button:disabled {
+            background: #e8caca;
+
+            cursor: not-allowed;
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+        ===================================================== */
+
+        .empty-state {
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding:
+                70px 20px;
+
+            text-align: center;
+
+            color: #9a9ea6;
+        }
+
+
+        .empty-icon {
+            width: 50px;
+            height: 50px;
+
+            border-radius: 12px;
+
+            background: #fff1f1;
+
+            color: #e60000;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            margin-bottom: 14px;
+
+            font-size: 9px;
+
+            font-weight: 700;
+        }
+
+
+        .empty-state strong {
+            font-size: 15px;
+
+            color: #5b5f68;
+
+            margin-bottom: 6px;
+        }
+
+
+        .empty-state span {
+            font-size: 13px;
+
+            max-width: 450px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           PESQUISA
+        ===================================================== */
+
+        .search-area {
+            display: flex;
+
+            gap: 10px;
+
+            margin-bottom: 18px;
+        }
+
+
+        .search-box {
+            flex: 1;
+
+            min-width: 0;
+
+            height: 47px;
+
+            display: flex;
+
+            align-items: center;
+
+            border:
+                1px solid
+                #dfdfdf;
+
+            border-radius: 9px;
+
+            padding:
+                0 13px;
+
+            background: white;
+
+            transition: 0.2s ease;
+        }
+
+
+        .search-box:focus-within {
+            border-color: #e60000;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(230,0,0,.06);
+        }
+
+
+        .search-label {
+            color: #8d9097;
+
+            margin-right: 9px;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            letter-spacing: 0.5px;
+        }
+
+
+        .search-box input {
+            width: 100%;
+
+            height: 100%;
+
+            border: none;
+
+            outline: none;
+
+            font-size: 13px;
+
+            color: #202124;
+
+            background: transparent;
+        }
+
+
+        .search-box input::placeholder {
+            color: #a0a4ab;
+        }
+
+
+        .filter-button {
+            min-width: 90px;
+
+            height: 47px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            background: #e60000;
+
+            color: white;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: 0.2s ease;
+        }
+
+
+        .filter-button:hover {
+            background: #c90000;
+        }
+
+
+        /* =====================================================
+           TABELA
+        ===================================================== */
+
+        .table-wrapper {
+            width: 100%;
+
+            overflow-x: auto;
+
+            -webkit-overflow-scrolling: touch;
+        }
+
+
+        table {
+            width: 100%;
+
+            min-width: 760px;
+
+            border-collapse: collapse;
+        }
+
+
+        th {
+            padding:
+                13px 12px;
+
+            border-bottom:
+                1px solid
+                #ededed;
+
+            color: #898d95;
+
+            font-size: 10px;
+
+            font-weight: 600;
+
+            text-transform: uppercase;
+
+            letter-spacing: .4px;
+
+            text-align: left;
+
+            white-space: nowrap;
+        }
+
+
+        td {
+            padding:
+                16px 12px;
+
+            border-bottom:
+                1px solid
+                #f1f1f1;
+
+            font-size: 13px;
+
+            color: #40434a;
+
+            white-space: nowrap;
+        }
+
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+
+        .plate {
+            font-weight: 700;
+
+            letter-spacing: .8px;
+
+            color: #202124;
+        }
+
+
+        .no-results td {
+            text-align: center;
+
+            color: #9a9ea6;
+
+            padding: 30px 12px;
+
+            white-space: normal;
+        }
+
+
+        /* =====================================================
+           LOCALIZAÇÃO
+        ===================================================== */
+
+        .location {
+            display: inline-flex;
+
+            align-items: center;
+
+            padding:
+                6px 9px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+
+            font-weight: 600;
+        }
+
+
+        .frente {
+            background: #eaf3ff;
+
+            color: #2564a5;
+        }
+
+
+        .patio {
+            background: #fff5dc;
+
+            color: #9d6a05;
+        }
+
+
+        .lava {
+            background: #e5faf5;
+
+            color: #087968;
+        }
+
+
+        /* =====================================================
+           AÇÕES DE VEÍCULOS
+        ===================================================== */
+
+        .action-group {
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+        }
+
+
+        .action-button,
+        .delete-button {
+            height: 34px;
+
+            padding:
+                0 10px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: 0.2s ease;
+        }
+
+
+        .action-button {
+            background: #f4f4f4;
+
+            color: #55585f;
+        }
+
+
+        .action-button:hover {
+            background: #e8e8e8;
+        }
+
+
+        .delete-button {
+            background: #fff0f0;
+
+            color: #d60000;
+        }
+
+
+        .delete-button:hover {
+            background: #ffdede;
+        }
+
+
+        /* =====================================================
+           MODAL BASE
+        ===================================================== */
+
+        .modal-overlay {
+            display: none;
+
+            position: fixed;
+
+            inset: 0;
+
+            background:
+                rgba(20,20,22,.5);
+
+            z-index: 500;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 20px;
+        }
+
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+
+        .modal {
+            background: white;
+
+            border-radius: 16px;
+
+            width: 100%;
+
+            max-width: 440px;
+
+            max-height: 90vh;
+
+            overflow-y: auto;
+
+            padding: 26px;
+
+            box-shadow:
+                0 20px 60px
+                rgba(0,0,0,.25);
+        }
+
+
+        .modal-wide {
+            max-width: 640px;
+        }
+
+
+        .modal-head {
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                flex-start;
+
+            margin-bottom: 20px;
+
+            gap: 12px;
+        }
+
+
+        .modal-head h3 {
+            font-size: 18px;
+
+            font-weight: 700;
+
+            margin-bottom: 4px;
+        }
+
+
+        .modal-head p {
+            font-size: 12px;
+
+            color: #8b8f97;
+        }
+
+
+        .modal-close {
+            width: 30px;
+            height: 30px;
+
+            flex-shrink: 0;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #f4f4f4;
+
+            cursor: pointer;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            color: #55585f;
+        }
+
+
+        .modal-close:hover {
+            background: #e9e9e9;
+        }
+
+
+        /* =====================================================
+           CAMPOS
+        ===================================================== */
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+
+        .field label {
+            display: block;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            color: #5b5f68;
+
+            margin-bottom: 7px;
+        }
+
+
+        .field input,
+        .field select {
+            width: 100%;
+
+            height: 44px;
+
+            border:
+                1px solid
+                #dfdfdf;
+
+            border-radius: 9px;
+
+            padding:
+                0 13px;
+
+            font-size: 13px;
+
+            outline: none;
+
+            transition: .2s ease;
+
+            background: white;
+        }
+
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #e60000;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(230,0,0,.06);
+        }
+
+
+        .field-with-button {
+            display: flex;
+
+            gap: 8px;
+        }
+
+
+        .field-with-button input {
+            flex: 1;
+        }
+
+
+        .camera-trigger {
+            width: 55px;
+            height: 44px;
+
+            flex-shrink: 0;
+
+            border:
+                1px solid
+                #e60000;
+
+            border-radius: 9px;
+
+            background: #fff5f5;
+
+            color: #e60000;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: .2s ease;
+        }
+
+
+        .camera-trigger:hover {
+            background: #ffe9e9;
+        }
+
+
+        .field-hint {
+            font-size: 11px;
+
+            color: #b0b3ba;
+
+            margin-top: 6px;
+        }
+
+
+        /* =====================================================
+           MODAL BUTTONS
+        ===================================================== */
+
+        .modal-actions {
+            display: flex;
+
+            gap: 10px;
+
+            margin-top: 22px;
+        }
+
+
+        .btn-primary,
+        .btn-secondary {
+            flex: 1;
+
+            height: 46px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: .2s ease;
+        }
+
+
+        .btn-primary {
+            background: #e60000;
+
+            color: white;
+        }
+
+
+        .btn-primary:hover {
+            background: #c90000;
+        }
+
+
+        .btn-secondary {
+            background: #f4f4f4;
+
+            color: #40434a;
+        }
+
+
+        .btn-secondary:hover {
+            background: #e9e9e9;
+        }
+
+
+        /* =====================================================
+           CAMERA
+        ===================================================== */
+
+        .camera-stage {
+            position: relative;
+
+            width: 100%;
+
+            aspect-ratio: 4/3;
+
+            background: #16171a;
+
+            border-radius: 12px;
+
+            overflow: hidden;
+
+            margin-bottom: 16px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+        }
+
+
+        .camera-stage video,
+        .camera-stage canvas {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            display: block;
+        }
+
+
+        .camera-stage canvas {
+            display: none;
+        }
+
+
+        .plate-guide {
+            position: absolute;
+
+            left: 12%;
+            right: 12%;
+
+            top: 40%;
+
+            height: 20%;
+
+            border:
+                2px dashed
+                rgba(255,255,255,.75);
+
+            border-radius: 8px;
+
+            pointer-events: none;
+        }
+
+
+        .camera-status {
+            position: absolute;
+
+            bottom: 10px;
+
+            left: 0;
+            right: 0;
+
+            text-align: center;
+
+            color: white;
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            background:
+                rgba(0,0,0,.45);
+
+            padding: 6px 0;
+        }
+
+
+        .camera-error {
+            color: #b0405c;
+
+            font-size: 12px;
+
+            margin-bottom: 14px;
+
+            display: none;
+        }
+
+
+        .camera-actions {
+            display: flex;
+
+            gap: 10px;
+        }
+
+
+        /* =====================================================
+           HISTÓRICO
+        ===================================================== */
+
+        .calendar-nav {
+            display: flex;
+
+            align-items: center;
+
+            justify-content:
+                space-between;
+
+            margin-bottom: 14px;
+        }
+
+
+        .calendar-nav button {
+            width: 32px;
+            height: 32px;
+
+            border:
+                1px solid
+                #ededed;
+
+            border-radius: 8px;
+
+            background: white;
+
+            cursor: pointer;
+
+            font-size: 14px;
+
+            color: #40434a;
+        }
+
+
+        .calendar-nav button:hover {
+            background: #f4f4f4;
+        }
+
+
+        .calendar-nav strong {
+            font-size: 14px;
+
+            text-transform:
+                capitalize;
+        }
+
+
+        .calendar-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(7,1fr);
+
+            gap: 5px;
+
+            margin-bottom: 20px;
+        }
+
+
+        .calendar-grid .dow {
+            text-align: center;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            color: #9a9ea6;
+
+            padding-bottom: 6px;
+
+            text-transform:
+                uppercase;
+        }
+
+
+        .cal-day {
+            position: relative;
+
+            aspect-ratio: 1;
+
+            border:
+                1px solid
+                #ededed;
+
+            border-radius: 8px;
+
+            background: white;
+
+            cursor: pointer;
+
+            font-size: 12px;
+
+            color: #40434a;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            transition: .15s ease;
+        }
+
+
+        .cal-day:hover {
+            border-color: #f0aaaa;
+        }
+
+
+        .cal-day.empty {
+            visibility: hidden;
+
+            cursor: default;
+        }
+
+
+        .cal-day.has-events::after {
+            content: "";
+
+            position: absolute;
+
+            bottom: 5px;
+
+            width: 5px;
+            height: 5px;
+
+            border-radius: 50%;
+
+            background: #e60000;
+        }
+
+
+        .cal-day.selected {
+            background: #e60000;
+
+            color: white;
+
+            border-color: #e60000;
+        }
+
+
+        .cal-day.selected.has-events::after {
+            background: white;
+        }
+
+
+        .cal-day.today {
+            font-weight: 700;
+        }
+
+
+        .history-list-title {
+            font-size: 13px;
+
+            font-weight: 700;
+
+            margin-bottom: 10px;
+        }
+
+
+        .history-list {
+            list-style: none;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 8px;
+
+            max-height: 240px;
+
+            overflow-y: auto;
+        }
+
+
+        .history-item {
+            display: grid;
+
+            grid-template-columns:
+                65px
+                90px
+                1fr
+                auto;
+
+            align-items: center;
+
+            gap: 10px;
+
+            padding:
+                10px
+                12px;
+
+            border-radius: 9px;
+
+            background: #f8f8f9;
+
+            font-size: 12px;
+        }
+
+
+        .h-time {
+            color: #9a9ea6;
+
+            font-weight: 600;
+        }
+
+
+        .h-plate {
+            font-weight: 700;
+
+            letter-spacing: .5px;
+        }
+
+
+        .h-branch {
+            color: #b0b3ba;
+
+            font-size: 11px;
+        }
+
+
+        .history-status {
+            display: block;
+
+            margin-top: 3px;
+
+            color: #9d6a05;
+
+            font-size: 10px;
+
+            font-weight: 700;
+        }
+
+
+        .history-status.completed {
+            color: #258044;
+        }
+
+
+        .history-empty {
+            font-size: 12px;
+
+            color: #9a9ea6;
+
+            padding: 14px 0;
+
+            text-align: center;
+        }
+
+
+        .realtime-movements {
+            margin-bottom: 22px;
+        }
+
+
+        .realtime-movements h4 {
+            font-size: 13px;
+
+            margin-bottom: 10px;
+        }
+
+
+        .movement-form {
+            padding: 16px;
+
+            margin-bottom: 22px;
+
+            border: 1px solid #ededed;
+
+            border-radius: 11px;
+
+            background: #fafafa;
+        }
+
+
+        .movement-form h4 {
+            font-size: 14px;
+
+            margin-bottom: 14px;
+        }
+
+
+        .movement-form-row {
+            display: grid;
+
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            gap: 12px;
+        }
+
+
+        .movement-form .add-button {
+            width: 100%;
+
+            margin-top: 2px;
+        }
+
+
+        .realtime-list {
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 8px;
+        }
+
+
+        .realtime-item {
+            display: grid;
+
+            grid-template-columns: 1fr auto;
+
+            gap: 10px;
+
+            align-items: center;
+
+            padding: 11px 12px;
+
+            border-radius: 9px;
+
+            background: #f8f8f9;
+
+            font-size: 12px;
+        }
+
+
+        .movement-route {
+            display: block;
+
+            margin-top: 3px;
+
+            color: #777b83;
+        }
+
+
+        .movement-status {
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 5px 8px;
+
+            border-radius: 20px;
+
+            font-size: 10px;
+
+            font-weight: 700;
+        }
+
+
+        .movement-status.in-progress {
+            background: #fff5dc;
+
+            color: #9d6a05;
+        }
+
+
+        .movement-status.completed {
+            background: #e9f7ee;
+
+            color: #258044;
+        }
+
+
+        .complete-movement-button {
+            margin-top: 7px;
+
+            padding: 5px 8px;
+
+            border: none;
+
+            border-radius: 6px;
+
+            background: #e60000;
+
+            color: white;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+
+        /* =====================================================
+           TABLET
+        ===================================================== */
+
+        @media (max-width: 1200px) {
+
+            .branches {
+                grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+            }
+
+        }
+
+
+        @media (max-width: 1050px) {
+
+            .summary {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            }
+
+
+            .main {
+                padding:
+                    30px
+                    25px
+                    45px;
+            }
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVO EXTRA
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .vehicle-area {
+                overflow: hidden;
+            }
+
+            .branches {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 800px) {
+
+            .app {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed;
+
+                left: 0;
+                right: 0;
+                top: 0;
+
+                width: 100%;
+
+                height: 72px;
+                min-height: 72px;
+
+                padding: 0 14px;
+
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .logo {
+                margin: 0;
+                flex: 0 0 auto;
+                justify-content: flex-start;
+            }
+
+            .logo img {
+                width: 98px;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .menu-toggle {
+                width: 42px;
+                height: 42px;
+
+                display: inline-flex;
+
+                align-items: center;
+                justify-content: center;
+
+                border: none;
+                border-radius: 8px;
+
+                background: rgba(255,255,255,0.15);
+
+                color: white;
+
+                font-size: 22px;
+
+                cursor: pointer;
+            }
+
+            .sidebar-navigation {
+                position: absolute;
+
+                top: 72px;
+                left: 0;
+
+                width: 100%;
+
+                display: none;
+
+                padding: 12px 14px 16px;
+
+                background: #e60000;
+
+                box-shadow: 0 12px 20px rgba(0,0,0,0.16);
+            }
+
+            .sidebar-navigation.open {
+                display: flex;
+            }
+
+            .sidebar .menu-item {
+                width: 100%;
+                min-height: 44px;
+                margin-bottom: 4px;
+                padding: 0 14px;
+                border-radius: 8px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            .sidebar .menu-item span {
+                display: block;
+            }
+
+            .sidebar-navigation > div[style*="flex"] {
+                display: none !important;
+            }
+
+            .main {
+                width: 100%;
+                margin-left: 0;
+                padding: 90px 20px 30px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .page-title h1 {
+                font-size: 23px;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, minmax(0,1fr));
+                gap: 12px;
+            }
+
+            .branches {
+                grid-template-columns: repeat(2, minmax(0,1fr));
+                gap: 12px;
+            }
+
+            .vehicle-area {
+                padding: 18px;
+            }
+
+            .history-item {
+                grid-template-columns: 55px 80px 1fr;
+            }
+
+            .history-item .h-branch {
+                grid-column: 3;
+            }
+
+        }
+
+
+        /* =====================================================
+           CELULAR
+        ===================================================== */
+
+        @media (max-width: 550px) {
+
+            .main {
+                padding:
+                    88px
+                    14px
+                    25px;
+            }
+
+
+            .topbar {
+                flex-direction:
+                    column;
+
+                align-items:
+                    flex-start;
+
+                margin-bottom: 24px;
+            }
+
+
+            .user-area {
+                width: 100%;
+            }
+
+
+            .summary {
+                grid-template-columns:
+                    1fr 1fr;
+            }
+
+
+            .branches {
+                grid-template-columns: 1fr;
+            }
+
+
+            .vehicle-header {
+                flex-direction:
+                    column;
+
+                align-items:
+                    flex-start;
+
+                gap: 10px;
+            }
+
+
+            .header-actions {
+                width: 100%;
+
+                justify-content:
+                    space-between;
+            }
+
+
+            .add-button {
+                flex: 1;
+            }
+
+
+            .search-area {
+                flex-direction:
+                    column;
+            }
+
+
+            .filter-button {
+                width: 100%;
+            }
+
+
+            .modal {
+                padding: 20px;
+            }
+
+
+            .modal-actions {
+                flex-direction:
+                    column;
+            }
+
+
+            .camera-actions {
+                flex-direction:
+                    column;
+            }
+
+
+            .action-group {
+                flex-direction:
+                    column;
+
+                align-items:
+                    stretch;
+            }
+
+
+            .action-button,
+            .delete-button {
+                width: 100%;
+            }
+
+
+            .movement-form-row {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+
+        /* =====================================================
+           CELULAR PEQUENO
+        ===================================================== */
+
+        @media (max-width: 360px) {
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+
+            .sidebar {
+                padding:
+                    0 12px;
+            }
+
+
+            .logo img {
+                width: 92px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+
+        <div class="logo">
+
+            <img
+                src="lions.png"
+                alt="Lions Seminovos"
+            >
+
+        </div>
+
+
+        <button
+            type="button"
+            class="menu-toggle"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+            onclick="alternarMenu()"
+        >
+            ☰
+        </button>
+
+
+        <nav
+            class="sidebar-navigation"
+            id="sidebarNavigation"
+        >
+
+        <div class="menu-title">
+            Menu
+        </div>
+
+
+        <a
+            href="#"
+            class="menu-item active"
+        >
+
+            <span>
+                Visão geral
+            </span>
+
+        </a>
+
+
+        <a
+            href="#sedes"
+            class="menu-item"
+        >
+
+            <span>
+                Sedes
+            </span>
+
+        </a>
+
+
+        <a
+            href="#veiculos"
+            class="menu-item"
+        >
+
+            <span>
+                Veículos
+            </span>
+
+        </a>
+
+
+        <button
+            type="button"
+            class="menu-item"
+            onclick="abrirHistorico()"
+        >
+
+            <span>
+                Movimentações
+            </span>
+
+        </button>
+
+
+        <button
+            type="button"
+            class="menu-item"
+            onclick="abrirStatus()"
+        >
+
+            <span>
+                Status
+            </span>
+
+        </button>
+
+
+        <button
+            type="button"
+            class="menu-item"
+            onclick="abrirCalendario()"
+        >
+
+            <span>
+                Calendário
+            </span>
+
+        </button>
+
+
+        <div style="flex:1;"></div>
+
+
+        <a
+            href="index.html"
+            class="menu-item"
+        >
+
+            <span>
+                Sair
+            </span>
+
+        </a>
+
+
+        </nav>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="main">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+
+            <div class="page-title">
+
+                <h1>
+                    Controle de veículos
+                </h1>
+
+                <p>
+                    Gerencie o estoque das suas sedes
+                </p>
+
+            </div>
+
+
+            <div class="user-area">
+
+                <div class="user-avatar">
+                    JV
+                </div>
+
+                <div class="user-info">
+
+                    <strong>
+                        João Vitor
+                    </strong>
+
+                    <span>
+                        Administrador
+                    </span>
+
+                </div>
+
+            </div>
+
+
+        </header>
+
+
+
+        <!-- =================================================
+             SEDES
+        ================================================== -->
+
+        <section id="sedes">
+
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        Sedes
+                    </h2>
+
+                    <p>
+                        Selecione uma sede para visualizar os veículos
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="branches"
+                id="branchesContainer"
+            >
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             VEÍCULOS
+        ================================================== -->
+
+        <section
+            class="vehicle-area"
+            id="veiculos"
+        >
+
+
+            <div class="vehicle-header">
+
+
+                <h2>
+                    Veículos
+                </h2>
+
+
+                <div class="header-actions">
+
+
+                    <div class="current-branch-wrapper">
+
+                        Sede:
+
+                        <span
+                            class="current-branch"
+                            id="currentBranch"
+                        >
+                            nenhuma selecionada
+                        </span>
+
+                    </div>
+
+
+                    <button
+                        class="add-button"
+                        id="addVehicleBtn"
+                        onclick="abrirModalAdicionar()"
+                        disabled
+                    >
+                        Adicionar veículo
+                    </button>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <div id="vehicleContent">
+
+
+                <!-- EMPTY STATE -->
+
+                <div
+                    class="empty-state"
+                    id="emptyState"
+                >
+
+                    <div class="empty-icon">
+                        SEDES
+                    </div>
+
+
+                    <strong>
+                        Nenhuma sede selecionada
+                    </strong>
+
+
+                    <span>
+                        Clique em uma das sedes acima
+                        para ver os veículos.
+                    </span>
+
+
+                </div>
+
+
+
+                <!-- LISTA -->
+
+                <div
+                    id="vehicleListWrapper"
+                    style="display:none;"
+                >
+
+
+                    <div class="search-area">
+
+
+                        <div class="search-box">
+
+                            <span class="search-label">
+                                BUSCA
+                            </span>
+
+
+                            <input
+                                type="text"
+                                id="search"
+                                placeholder="Pesquisar pela placa..."
+                                onkeyup="pesquisarPlaca()"
+                            >
+
+                        </div>
+
+
+                        <button
+                            class="filter-button"
+                            onclick="filtrarTodos()"
+                        >
+                            Todos
+                        </button>
+
+
+                    </div>
+
+
+
+                    <div class="table-wrapper">
+
+
+                        <table>
+
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>
+                                        Placa
+                                    </th>
+
+                                    <th>
+                                        Veículo
+                                    </th>
+
+                                    <th>
+                                        Localização
+                                    </th>
+
+                                    <th>
+                                        Atualização
+                                    </th>
+
+                                    <th>
+                                        Ação
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody
+                                id="vehicleTable"
+                            >
+                            </tbody>
+
+
+                        </table>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- ========================================================
+     MODAL ADICIONAR
+========================================================= -->
+
+<div
+    class="modal-overlay"
+    id="addModalOverlay"
+>
+
+
+    <div class="modal">
+
+
+        <div class="modal-head">
+
+            <div>
+
+                <h3>
+                    Adicionar veículo
+                </h3>
+
+                <p>
+                    Sede:
+                    <strong id="addModalBranchName">
+                        -
+                    </strong>
+                </p>
+
+            </div>
+
+
+            <button
+                class="modal-close"
+                onclick="fecharModalAdicionar()"
+            >
+                X
+            </button>
+
+        </div>
+
+
+
+        <form
+            id="addVehicleForm"
+            onsubmit="salvarVeiculo(event)"
+        >
+
+
+            <div class="field">
+
+                <label for="inputPlaca">
+                    Placa
+                </label>
+
+
+                <div class="field-with-button">
+
+
+                    <input
+                        type="text"
+                        id="inputPlaca"
+                        placeholder="ABC1D23"
+                        maxlength="8"
+                        required
+                        autocomplete="off"
+                    >
+
+
+                    <button
+                        type="button"
+                        class="camera-trigger"
+                        onclick="abrirCamera()"
+                    >
+                        SCAN
+                    </button>
+
+
+                </div>
+
+
+                <div class="field-hint">
+                    Digite a placa ou use a câmera.
+                </div>
+
+            </div>
+
+
+
+            <div class="field">
+
+                <label for="inputModelo">
+                    Modelo do veículo
+                </label>
+
+
+                <input
+                    type="text"
+                    id="inputModelo"
+                    placeholder="Ex: Volkswagen T-Cross"
+                    required
+                >
+
+            </div>
+
+
+
+            <div class="field">
+
+                <label for="inputLocalizacao">
+                    Localização
+                </label>
+
+
+                <select
+                    id="inputLocalizacao"
+                    required
+                >
+
+                    <option value="frente">
+                        Frente de loja
+                    </option>
+
+                    <option value="patio">
+                        Pátio
+                    </option>
+
+                    <option value="lava">
+                        Lava-rápido
+                    </option>
+
+                </select>
+
+            </div>
+
+
+
+            <div class="modal-actions">
+
+
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    onclick="fecharModalAdicionar()"
+                >
+                    Cancelar
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="btn-primary"
+                >
+                    Salvar veículo
+                </button>
+
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+</div>
+
+
+
+<!-- ========================================================
+     MODAL CAMERA
+========================================================= -->
+
+<div
+    class="modal-overlay"
+    id="cameraModalOverlay"
+>
+
+
+    <div class="modal">
+
+
+        <div class="modal-head">
+
+
+            <div>
+
+                <h3>
+                    Escanear placa
+                </h3>
+
+                <p>
+                    Posicione a placa dentro da moldura.
+                </p>
+
+            </div>
+
+
+            <button
+                class="modal-close"
+                onclick="fecharCamera()"
+            >
+                X
+            </button>
+
+
+        </div>
+
+
+
+        <div
+            class="camera-error"
+            id="cameraError"
+        >
+            Não foi possível acessar a câmera.
+        </div>
+
+
+        <div class="camera-stage">
+
+
+            <video
+                id="cameraVideo"
+                autoplay
+                playsinline
+                muted
+            ></video>
+
+
+            <canvas
+                id="cameraCanvas"
+            ></canvas>
+
+
+            <div class="plate-guide"></div>
+
+
+            <div
+                class="camera-status"
+                id="cameraStatus"
+                style="display:none;"
+            >
+                Lendo placa...
+            </div>
+
+
+        </div>
+
+
+
+        <div class="camera-actions">
+
+
+            <button
+                type="button"
+                class="btn-secondary"
+                id="cameraRetryBtn"
+                style="display:none;"
+                onclick="reiniciarCamera()"
+            >
+                Tirar outra foto
+            </button>
+
+
+            <button
+                type="button"
+                class="btn-primary"
+                id="cameraCaptureBtn"
+                onclick="capturarFoto()"
+            >
+                Capturar
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+
+<!-- ========================================================
+     MODAL HISTÓRICO
+========================================================= -->
+
+<div
+    class="modal-overlay"
+    id="historyModalOverlay"
+>
+
+
+    <div class="modal modal-wide">
+
+
+        <div class="modal-head">
+
+
+            <div>
+
+                <h3 id="historyModalTitle">
+                    Movimentações
+                </h3>
+
+                <p id="historyScopeLabel">
+                    Movimentações de veículos
+                </p>
+
+            </div>
+
+
+            <button
+                class="modal-close"
+                onclick="fecharHistorico()"
+            >
+                X
+            </button>
+
+
+        </div>
+
+
+
+        <section
+            class="movement-form"
+            id="movementForm"
+        >
+
+            <h4>
+                Registrar nova movimentação
+            </h4>
+
+            <div id="movementDrafts"></div>
+
+            <button
+                type="button"
+                class="action-button"
+                onclick="adicionarMovimentacao()"
+            >
+                + Adicionar outra movimentação
+            </button>
+
+            <button
+                type="button"
+                class="add-button"
+                onclick="iniciarMovimentacoes()"
+            >
+                Iniciar movimentações
+            </button>
+
+        </section>
+
+
+        <section
+            class="realtime-movements"
+            id="realtimeMovements"
+        >
+
+            <h4>
+                Movimentações em tempo real
+            </h4>
+
+            <div
+                class="realtime-list"
+                id="realtimeList"
+            ></div>
+
+        </section>
+
+
+
+        <div class="calendar-nav">
+
+
+            <button
+                type="button"
+                onclick="mudarMes(-1)"
+            >
+                ‹
+            </button>
+
+
+            <strong
+                id="calendarLabel"
+            ></strong>
+
+
+            <button
+                type="button"
+                onclick="mudarMes(1)"
+            >
+                ›
+            </button>
+
+
+        </div>
+
+
+
+        <div
+            class="calendar-grid"
+            id="calendarGrid"
+        ></div>
+
+
+
+        <div
+            class="history-list-title"
+            id="historyListTitle"
+        >
+            Selecione um dia
+        </div>
+
+
+        <ul
+            class="history-list"
+            id="historyList"
+        ></ul>
+
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+    /* =====================================================
+       LOCALIZAÇÕES
+    ===================================================== */
+
+    const LOCATION_META = {
+
+        frente: {
+            label: "Frente de loja",
+            cls: "frente"
+        },
+
+        patio: {
+            label: "Pátio",
+            cls: "patio"
+        },
+
+        lava: {
+            label: "Lava-rápido",
+            cls: "lava"
+        }
+
+    };
+
+
+    /* =====================================================
+       SEDES
+    ===================================================== */
+
+    const branches = {
+
+        IB: {
+            name: "IB",
+            city: "IB",
+            vehicles: []
+        },
+
+        SB: {
+            name: "SB",
+            city: "SB",
+            vehicles: []
+        },
+
+        LM: {
+            name: "LM",
+            city: "LM",
+            vehicles: []
+        },
+
+        PR: {
+            name: "PR",
+            city: "PR",
+            vehicles: []
+        },
+
+        OS: {
+            name: "OS",
+            city: "OS",
+            vehicles: []
+        },
+
+        SA: {
+            name: "SA",
+            city: "SA",
+            vehicles: []
+        },
+
+        VP: {
+            name: "VP",
+            city: "VP",
+            vehicles: []
+        },
+
+        VN: {
+            name: "VN",
+            city: "VN",
+            vehicles: []
+        },
+
+        BM: {
+            name: "BM",
+            city: "BM",
+            vehicles: []
+        }
+
+    };
+
+
+    /* =====================================================
+       CONTROLE
+    ===================================================== */
+
+    let nextVehicleId = 1;
+
+    let currentBranchKey = null;
+
+
+    /* =====================================================
+       HISTÓRICO
+    ===================================================== */
+
+    const historyLog = {};
+
+
+    const activeMovements = [];
+
+
+    let nextMovementId = 1;
+
+
+    function toKey(date) {
+
+        return date
+            .toISOString()
+            .slice(0,10);
+
+    }
+
+
+    function addHistoryEntry(
+        date,
+        entry
+    ) {
+
+        const key =
+            toKey(date);
+
+
+        if (!historyLog[key]) {
+
+            historyLog[key] = [];
+
+        }
+
+
+        historyLog[key].push(entry);
+
+    }
+
+
+    function getMovementRoute(movement) {
+
+        return movement.source +
+            " → " +
+            movement.destination;
+
+    }
+
+
+    function renderRealtimeMovements(showAll = false) {
+
+        const list =
+            document.getElementById(
+                "realtimeList"
+            );
+
+
+        list.innerHTML = "";
+
+
+        const visibleMovements =
+            activeMovements.filter(
+                movement =>
+                    showAll ||
+                    !currentBranchKey ||
+                    movement.sourceKey === currentBranchKey ||
+                    movement.destinationKey === currentBranchKey
+            );
+
+
+        if (visibleMovements.length === 0) {
+
+            list.innerHTML = `
+
+                <div class="history-empty">
+                    Nenhuma movimentação em andamento.
+                </div>
+
+            `;
+
+
+            return;
+
+        }
+
+
+        visibleMovements.forEach(
+            movement => {
+
+                const item =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                item.className =
+                    "realtime-item";
+
+
+                item.innerHTML = `
+
+                    <div>
+                        <strong>${movement.helper || "Auxiliar não informado"}</strong>
+                        <span class="movement-route">
+                            ${movement.plate} · ${getMovementRoute(movement)}
+                        </span>
+                        <span class="movement-route">
+                            Início: ${movement.startTime || movement.time}
+                        </span>
+                    </div>
+
+                    <div>
+                        <span class="movement-status in-progress">
+                            Em andamento
+                        </span>
+
+                        <button
+                            type="button"
+                            class="complete-movement-button"
+                            onclick="concluirMovimentacao(${movement.id})"
+                        >
+                            Concluir
+                        </button>
+                    </div>
+
+                `;
+
+
+                list.appendChild(item);
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       CONTAGEM
+    ===================================================== */
+
+    function contarPorLocalizacao(
+        vehicles
+    ) {
+
+        const counts = {
+
+            total:
+                vehicles.length,
+
+            frente:
+                0,
+
+            patio:
+                0,
+
+            lava:
+                0
+
+        };
+
+
+        vehicles.forEach(
+            vehicle => {
+
+                counts[
+                    vehicle.location
+                ]++;
+
+            }
+        );
+
+
+        return counts;
+
+    }
+
+
+    /* =====================================================
+       RENDER SEDES
+    ===================================================== */
+
+    function renderBranches() {
+
+        const container =
+            document.getElementById(
+                "branchesContainer"
+            );
+
+
+        container.innerHTML = "";
+
+
+        Object.entries(
+            branches
+        ).forEach(
+            ([key, branch]) => {
+
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "branch-card" +
+                    (
+                        key === currentBranchKey
+                            ? " selected"
+                            : ""
+                    );
+
+
+                card.onclick = () =>
+                    selecionarSede(key);
+
+
+                card.innerHTML = `
+
+                    <div class="branch-top">
+
+                        <div class="branch-icon">
+                            ${key}
+                        </div>
+
+                        <span class="branch-status">
+                            Ativa
+                        </span>
+
+                    </div>
+
+
+                    <h3>
+                        ${branch.name}
+                    </h3>
+
+
+                    <p>
+                        ${branch.city}
+                    </p>
+
+
+                    <div class="branch-cars">
+                        ${branch.vehicles.length}
+                        veículos
+                    </div>
+
+                `;
+
+
+                container.appendChild(
+                    card
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       SELECIONAR SEDE
+    ===================================================== */
+
+    function selecionarSede(key) {
+
+        currentBranchKey =
+            key;
+
+
+        renderBranches();
+        document.getElementById(
+            "currentBranch"
+        ).textContent =
+            branches[key].name;
+
+
+        document.getElementById(
+            "addVehicleBtn"
+        ).disabled = false;
+
+
+        document.getElementById(
+            "emptyState"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "vehicleListWrapper"
+        ).style.display =
+            "block";
+
+
+        document.getElementById(
+            "search"
+        ).value = "";
+
+
+        renderVehicleTable();
+
+    }
+
+
+    /* =====================================================
+       TABELA
+    ===================================================== */
+
+    function renderVehicleTable() {
+
+        const tbody =
+            document.getElementById(
+                "vehicleTable"
+            );
+
+
+        tbody.innerHTML = "";
+
+
+        if (!currentBranchKey) {
+
+            return;
+
+        }
+
+
+        const vehicles =
+            branches[
+                currentBranchKey
+            ].vehicles;
+
+
+        if (
+            vehicles.length === 0
+        ) {
+
+            tbody.innerHTML = `
+
+                <tr class="no-results">
+
+                    <td colspan="5">
+
+                        Nenhum veículo cadastrado
+                        nesta sede ainda.
+
+                    </td>
+
+                </tr>
+
+            `;
+
+
+            return;
+
+        }
+
+
+        vehicles.forEach(
+            vehicle => {
+
+
+                const location =
+                    LOCATION_META[
+                        vehicle.location
+                    ];
+
+
+                const tr =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                tr.innerHTML = `
+
+                    <td class="plate">
+                        ${vehicle.plate}
+                    </td>
+
+
+                    <td>
+                        ${vehicle.model}
+                    </td>
+
+
+                    <td>
+
+                        <span
+                            class="location ${location.cls}"
+                        >
+                            ${location.label}
+                        </span>
+
+                    </td>
+
+
+                    <td>
+                        ${vehicle.updated}
+                    </td>
+
+
+                    <td>
+
+                        <div class="action-group">
+
+                            <button
+                                class="action-button"
+                                onclick="editarVeiculo(${vehicle.id})"
+                            >
+                                Editar
+                            </button>
+
+
+                            <button
+                                class="delete-button"
+                                onclick="excluirVeiculo(${vehicle.id})"
+                            >
+                                Excluir
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                `;
+
+
+                tbody.appendChild(
+                    tr
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       PESQUISAR
+    ===================================================== */
+
+    function pesquisarPlaca() {
+
+        const filtro =
+            document.getElementById(
+                "search"
+            )
+            .value
+            .toUpperCase();
+
+
+        const linhas =
+            document.querySelectorAll(
+                "#vehicleTable tr"
+            );
+
+
+        linhas.forEach(
+            linha => {
+
+                const placa =
+                    linha.querySelector(
+                        ".plate"
+                    );
+
+
+                if (!placa) {
+
+                    return;
+
+                }
+
+
+                const valor =
+                    placa.textContent
+                    .toUpperCase();
+
+
+                linha.style.display =
+                    valor.includes(
+                        filtro
+                    )
+                    ? ""
+                    : "none";
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       TODOS
+    ===================================================== */
+
+    function filtrarTodos() {
+
+        document.getElementById(
+            "search"
+        ).value = "";
+
+
+        document
+            .querySelectorAll(
+                "#vehicleTable tr"
+            )
+            .forEach(
+                linha => {
+
+                    linha.style.display =
+                        "";
+
+                }
+            );
+
+    }
+
+
+    /* =====================================================
+       ADICIONAR
+    ===================================================== */
+
+    function abrirModalAdicionar() {
+
+        if (!currentBranchKey) {
+
+            return;
+
+        }
+
+
+        document.getElementById(
+            "addModalBranchName"
+        ).textContent =
+            branches[
+                currentBranchKey
+            ].name;
+
+
+        document.getElementById(
+            "addVehicleForm"
+        ).reset();
+
+
+        document.getElementById(
+            "addModalOverlay"
+        ).classList.add(
+            "open"
+        );
+
+    }
+
+
+    function fecharModalAdicionar() {
+
+        document.getElementById(
+            "addModalOverlay"
+        ).classList.remove(
+            "open"
+        );
+
+    }
+
+
+    /* =====================================================
+       SALVAR
+    ===================================================== */
+
+    function salvarVeiculo(event) {
+
+        event.preventDefault();
+
+
+        if (!currentBranchKey) {
+
+            return;
+
+        }
+
+
+        const placa =
+            document
+                .getElementById(
+                    "inputPlaca"
+                )
+                .value
+                .trim()
+                .toUpperCase();
+
+
+        const modelo =
+            document
+                .getElementById(
+                    "inputModelo"
+                )
+                .value
+                .trim();
+
+
+        const localizacao =
+            document
+                .getElementById(
+                    "inputLocalizacao"
+                )
+                .value;
+
+
+        /*
+         * Verifica se a placa
+         * já existe nessa sede
+         */
+
+        const placaExiste =
+            branches[
+                currentBranchKey
+            ].vehicles.some(
+                vehicle =>
+                    vehicle.plate === placa
+            );
+
+
+        if (placaExiste) {
+
+            alert(
+                "Essa placa já está cadastrada nesta sede."
+            );
+
+            return;
+
+        }
+
+
+        const agora =
+            new Date();
+
+
+        const horario =
+            agora.toLocaleTimeString(
+                "pt-BR",
+                {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+
+        const novoVeiculo = {
+
+            id:
+                nextVehicleId++,
+
+            plate:
+                placa,
+
+            model:
+                modelo,
+
+            location:
+                localizacao,
+
+            updated:
+                "Hoje, " +
+                horario
+
+        };
+
+
+        branches[
+            currentBranchKey
+        ].vehicles.push(
+            novoVeiculo
+        );
+
+
+        addHistoryEntry(
+            agora,
+            {
+
+                branchKey:
+                    currentBranchKey,
+
+                plate:
+                    placa,
+
+                model:
+                    modelo,
+
+                action:
+                    "Entrada no estoque",
+
+                location:
+                    localizacao,
+
+                time:
+                    horario
+
+            }
+        );
+
+
+        renderBranches();
+        renderVehicleTable();
+
+        fecharModalAdicionar();
+
+    }
+
+
+    /* =====================================================
+       EDITAR
+    ===================================================== */
+
+    function editarVeiculo(id) {
+
+        if (!currentBranchKey) {
+
+            return;
+
+        }
+
+
+        const vehicle =
+            branches[
+                currentBranchKey
+            ].vehicles.find(
+                item =>
+                    item.id === id
+            );
+
+
+        if (!vehicle) {
+
+            return;
+
+        }
+
+
+        const novaLocalizacao =
+            prompt(
+                "Digite a nova localização:\n\nfrente\npatio\nlava",
+                vehicle.location
+            );
+
+
+        if (!novaLocalizacao) {
+
+            return;
+
+        }
+
+
+        const valor =
+            novaLocalizacao
+                .trim()
+                .toLowerCase();
+
+
+        if (
+            ![
+                "frente",
+                "patio",
+                "lava"
+            ].includes(valor)
+        ) {
+
+            alert(
+                "Localização inválida."
+            );
+
+            return;
+
+        }
+
+
+        if (
+            valor ===
+            vehicle.location
+        ) {
+
+            return;
+
+        }
+
+
+        const agora =
+            new Date();
+
+
+        const horario =
+            agora.toLocaleTimeString(
+                "pt-BR",
+                {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+
+        vehicle.location =
+            valor;
+
+
+        vehicle.updated =
+            "Hoje, " +
+            horario;
+
+
+        addHistoryEntry(
+            agora,
+            {
+
+                branchKey:
+                    currentBranchKey,
+
+                plate:
+                    vehicle.plate,
+
+                model:
+                    vehicle.model,
+
+                action:
+                    "Veículo movimentado",
+
+                location:
+                    valor,
+
+                time:
+                    horario
+
+            }
+        );
+
+
+        renderBranches();
+        renderVehicleTable();
+
+    }
+
+
+    /* =====================================================
+       EXCLUIR
+    ===================================================== */
+
+    let nextMovementDraftId = 1;
+
+
+    function renderMovementForm() {
+
+        const drafts = document.getElementById("movementDrafts");
+
+        drafts.innerHTML = "";
+        nextMovementDraftId = 1;
+
+        adicionarMovimentacao();
+
+    }
+
+
+    function adicionarMovimentacao() {
+
+        const id = nextMovementDraftId++;
+        const originOptions = Object.entries(branches).map(
+            ([key, branch]) => `<option value="${key}" ${key === currentBranchKey ? "selected" : ""}>${branch.name}</option>`
+        ).join("");
+
+        document.getElementById("movementDrafts").insertAdjacentHTML(
+            "beforeend",
+            `
+                <div class="movement-form-row" data-movement-draft="${id}">
+                    <div class="field">
+                        <label>Indo de</label>
+                        <select id="movementOrigin-${id}" onchange="atualizarRascunhoMovimentacao(${id})">${originOptions}</select>
+                    </div>
+                    <div class="field">
+                        <label>Veículo</label>
+                        <select id="movementVehicle-${id}"></select>
+                    </div>
+                    <div class="field">
+                        <label>Auxiliar responsável</label>
+                        <input id="movementHelper-${id}" type="text" placeholder="Nome do auxiliar">
+                    </div>
+                    <div class="field">
+                        <label>Hora de início</label>
+                        <input id="movementStartTime-${id}" type="time" value="${new Date().toTimeString().slice(0, 5)}">
+                    </div>
+                    <div class="field">
+                        <label>Destino</label>
+                        <select id="movementType-${id}" onchange="atualizarRascunhoMovimentacao(${id})">
+                            <option value="transferencia">Para outra sede</option>
+                            <option value="delivery">Delivery para cliente</option>
+                        </select>
+                    </div>
+                    <div class="field" id="movementBranchField-${id}">
+                        <label>Para qual sede</label>
+                        <select id="movementBranch-${id}">${originOptions}</select>
+                    </div>
+                    <div class="field" id="movementAddressField-${id}" style="display:none;">
+                        <label>Endereço do cliente</label>
+                        <input id="movementAddress-${id}" type="text" placeholder="Rua, número, bairro">
+                    </div>
+                </div>
+            `
+        );
+
+        atualizarRascunhoMovimentacao(id);
+
+    }
+
+
+    function atualizarRascunhoMovimentacao(id) {
+
+        const originKey = document.getElementById(`movementOrigin-${id}`).value;
+        const vehicleSelect = document.getElementById(`movementVehicle-${id}`);
+        const isDelivery = document.getElementById(`movementType-${id}`).value === "delivery";
+
+        vehicleSelect.innerHTML = "";
+        branches[originKey].vehicles.filter(
+            vehicle => !activeMovements.some(
+                movement => movement.sourceKey === originKey && movement.vehicleId === vehicle.id
+            )
+        ).forEach(vehicle => {
+            vehicleSelect.add(new Option(`${vehicle.plate} — ${vehicle.model}`, vehicle.id));
+        });
+
+        if (!vehicleSelect.options.length) {
+            vehicleSelect.add(new Option("Nenhum veículo disponível nesta sede", ""));
+        }
+
+        document.getElementById(`movementBranchField-${id}`).style.display = isDelivery ? "none" : "block";
+        document.getElementById(`movementAddressField-${id}`).style.display = isDelivery ? "block" : "none";
+
+    }
+
+
+    function iniciarMovimentacoes() {
+
+        const drafts = document.querySelectorAll("[data-movement-draft]");
+        let started = 0;
+
+        drafts.forEach(draft => {
+            const id = draft.dataset.movementDraft;
+            const sourceKey = document.getElementById(`movementOrigin-${id}`).value;
+            const vehicleId = Number(document.getElementById(`movementVehicle-${id}`).value);
+            const helper = document.getElementById(`movementHelper-${id}`).value.trim();
+            const startTime = document.getElementById(`movementStartTime-${id}`).value;
+            const type = document.getElementById(`movementType-${id}`).value;
+            const destinationKey = type === "transferencia" ? document.getElementById(`movementBranch-${id}`).value : null;
+            const destination = type === "transferencia" ? branches[destinationKey].name : document.getElementById(`movementAddress-${id}`).value.trim();
+            const vehicle = branches[sourceKey].vehicles.find(item => item.id === vehicleId);
+
+            if (!vehicle || !helper || !startTime || !destination || (type === "transferencia" && sourceKey === destinationKey)) {
+                return;
+            }
+
+            const agora = new Date();
+            const movement = {
+                id: nextMovementId++, vehicleId: vehicle.id, plate: vehicle.plate,
+                model: vehicle.model, type, sourceKey, source: branches[sourceKey].name,
+                destinationKey, destination,
+                helper, startTime,
+                time: agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+            };
+
+            activeMovements.push(movement);
+            addHistoryEntry(agora, {
+                branchKey: sourceKey, plate: vehicle.plate, model: vehicle.model,
+                action: "Movimentação em andamento", route: getMovementRoute(movement),
+                status: "Em andamento", helper, startTime, time: movement.time
+            });
+            started++;
+        });
+
+        if (!started) {
+            alert("Preencha auxiliar, hora de início, veículo e destino em cada trajeto.");
+            return;
+        }
+
+        renderMovementForm();
+        renderRealtimeMovements();
+        renderCalendar();
+        renderHistoryList();
+
+    }
+
+
+    /*
+       Compatibilidade com chamadas antigas.
+    */
+    function iniciarMovimentacao() {
+        iniciarMovimentacoes();
+    }
+
+
+    /*
+       Implementação anterior mantida abaixo para referência.
+    */
+    function renderMovementFormLegacy() {
+
+        const origin =
+            document.getElementById(
+                "movementOrigin"
+            );
+
+
+        const destination =
+            document.getElementById(
+                "movementBranchDestination"
+            );
+
+
+        origin.innerHTML = "";
+        destination.innerHTML = "";
+
+
+        Object.entries(branches).forEach(
+            ([key, branch]) => {
+
+                origin.add(
+                    new Option(branch.name, key)
+                );
+
+
+                destination.add(
+                    new Option(branch.name, key)
+                );
+
+            }
+        );
+
+
+        origin.value =
+            currentBranchKey ||
+            Object.keys(branches)[0];
+
+
+        renderMovementVehicleOptions();
+        alternarDestinoMovimentacao();
+
+    }
+
+
+    function renderMovementVehicleOptions() {
+
+        const originKey =
+            document.getElementById(
+                "movementOrigin"
+            ).value;
+
+
+        const vehicleSelect =
+            document.getElementById(
+                "movementVehicle"
+            );
+
+
+        vehicleSelect.innerHTML = "";
+
+
+        branches[originKey].vehicles.filter(
+            vehicle =>
+                !activeMovements.some(
+                    movement =>
+                        movement.sourceKey === originKey &&
+                        movement.vehicleId === vehicle.id
+                )
+        ).forEach(
+            vehicle => {
+
+                vehicleSelect.add(
+                    new Option(
+                        vehicle.plate + " — " + vehicle.model,
+                        vehicle.id
+                    )
+                );
+
+            }
+        );
+
+
+        if (vehicleSelect.options.length === 0) {
+
+            vehicleSelect.add(
+                new Option(
+                    "Nenhum veículo disponível nesta sede",
+                    ""
+                )
+            );
+
+        }
+
+    }
+
+
+    function alternarDestinoMovimentacao() {
+
+        const isDelivery =
+            document.getElementById(
+                "movementType"
+            ).value === "delivery";
+
+
+        document.getElementById(
+            "movementBranchDestinationField"
+        ).style.display =
+            isDelivery ? "none" : "block";
+
+
+        document.getElementById(
+            "movementAddressDestinationField"
+        ).style.display =
+            isDelivery ? "block" : "none";
+
+    }
+
+
+    function iniciarMovimentacaoLegacy() {
+
+        const sourceKey =
+            document.getElementById(
+                "movementOrigin"
+            ).value;
+
+
+        const vehicleId =
+            Number(
+                document.getElementById(
+                    "movementVehicle"
+                ).value
+            );
+
+
+        const type =
+            document.getElementById(
+                "movementType"
+            ).value;
+
+
+        const vehicle =
+            branches[sourceKey].vehicles.find(
+                item => item.id === vehicleId
+            );
+
+
+        if (!vehicle) {
+
+            alert("Selecione um veículo disponível.");
+
+            return;
+
+        }
+
+
+        const destinationKey =
+            type === "transferencia"
+                ? document.getElementById(
+                    "movementBranchDestination"
+                ).value
+                : null;
+
+
+        const destination =
+            type === "transferencia"
+                ? branches[destinationKey].name
+                : document.getElementById(
+                    "movementAddressDestination"
+                ).value.trim();
+
+
+        if (
+            (type === "transferencia" &&
+                destinationKey === sourceKey) ||
+            !destination
+        ) {
+
+            alert("Informe um destino diferente da sede de origem.");
+
+            return;
+
+        }
+
+
+        const agora = new Date();
+        const horario = agora.toLocaleTimeString(
+            "pt-BR",
+            { hour: "2-digit", minute: "2-digit" }
+        );
+
+
+        const movement = {
+            id: nextMovementId++,
+            vehicleId: vehicle.id,
+            plate: vehicle.plate,
+            model: vehicle.model,
+            type,
+            sourceKey,
+            source: branches[sourceKey].name,
+            destinationKey,
+            destination,
+            time: horario
+        };
+
+
+        activeMovements.push(movement);
+
+
+        addHistoryEntry(
+            agora,
+            {
+                branchKey: sourceKey,
+                plate: vehicle.plate,
+                model: vehicle.model,
+                action: "Movimentação em andamento",
+                route: getMovementRoute(movement),
+                status: "Em andamento",
+                time: horario
+            }
+        );
+
+
+        document.getElementById(
+            "movementAddressDestination"
+        ).value = "";
+
+
+        renderRealtimeMovements();
+        renderMovementVehicleOptions();
+        renderCalendar();
+        renderHistoryList();
+
+    }
+
+
+    function concluirMovimentacao(id) {
+
+        const index =
+            activeMovements.findIndex(
+                movement => movement.id === id
+            );
+
+
+        if (index === -1) {
+
+            return;
+
+        }
+
+
+        const movement = activeMovements[index];
+        const sourceVehicles =
+            branches[movement.sourceKey].vehicles;
+        const vehicleIndex =
+            sourceVehicles.findIndex(
+                vehicle => vehicle.id === movement.vehicleId
+            );
+
+
+        if (vehicleIndex !== -1) {
+
+            const vehicle = sourceVehicles[vehicleIndex];
+
+
+            if (movement.type === "transferencia") {
+
+                sourceVehicles.splice(vehicleIndex, 1);
+                vehicle.updated = "Hoje, " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                branches[movement.destinationKey].vehicles.push(vehicle);
+
+            }
+
+            else {
+
+                sourceVehicles.splice(vehicleIndex, 1);
+
+            }
+
+        }
+
+
+        const agora =
+            new Date();
+
+
+        addHistoryEntry(
+            agora,
+            {
+                branchKey: movement.sourceKey,
+                plate: movement.plate,
+                model: movement.model,
+                action: "Movimentação concluída",
+                route: getMovementRoute(movement),
+                status: "Concluída",
+                time: agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+            }
+        );
+
+
+        activeMovements.splice(index, 1);
+
+
+        renderBranches();
+        renderVehicleTable();
+        renderMovementForm();
+        renderRealtimeMovements();
+        renderCalendar();
+
+
+        if (selectedHistoryDate) {
+
+            renderHistoryList();
+
+        }
+
+    }
+
+    function excluirVeiculo(id) {
+
+        if (!currentBranchKey) {
+
+            return;
+
+        }
+
+
+        const branch =
+            branches[
+                currentBranchKey
+            ];
+
+
+        const vehicleIndex =
+            branch.vehicles.findIndex(
+                vehicle =>
+                    vehicle.id === id
+            );
+
+
+        if (vehicleIndex === -1) {
+
+            return;
+
+        }
+
+
+        const vehicle =
+            branch.vehicles[
+                vehicleIndex
+            ];
+
+
+        const confirmar =
+            confirm(
+                "Deseja realmente excluir o veículo " +
+                vehicle.plate +
+                "?"
+            );
+
+
+        if (!confirmar) {
+
+            return;
+
+        }
+
+
+        /*
+         * Remove o veículo
+         */
+
+        branch.vehicles.splice(
+            vehicleIndex,
+            1
+        );
+
+
+        /*
+         * Atualiza a interface
+         */
+
+        renderBranches();
+        renderVehicleTable();
+
+
+        /*
+         * Limpa a pesquisa
+         */
+
+        const search =
+            document.getElementById(
+                "search"
+            );
+
+
+        if (search) {
+
+            search.value = "";
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CÂMERA
+    ===================================================== */
+
+    let cameraStream = null;
+
+
+    async function abrirCamera() {
+
+        document.getElementById(
+            "cameraModalOverlay"
+        ).classList.add(
+            "open"
+        );
+
+
+        document.getElementById(
+            "cameraError"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "cameraStatus"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "cameraRetryBtn"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "cameraCaptureBtn"
+        ).style.display =
+            "block";
+
+
+        const video =
+            document.getElementById(
+                "cameraVideo"
+            );
+
+
+        const canvas =
+            document.getElementById(
+                "cameraCanvas"
+            );
+
+
+        video.style.display =
+            "block";
+
+
+        canvas.style.display =
+            "none";
+
+
+        try {
+
+            cameraStream =
+                await navigator
+                    .mediaDevices
+                    .getUserMedia({
+
+                        video: {
+                            facingMode:
+                                "environment"
+                        }
+
+                    });
+
+
+            video.srcObject =
+                cameraStream;
+
+
+        }
+
+        catch (error) {
+
+            document.getElementById(
+                "cameraError"
+            ).style.display =
+                "block";
+
+
+            console.error(
+                "Erro ao acessar a câmera:",
+                error
+            );
+
+        }
+
+    }
+
+
+    function pararCamera() {
+
+        if (cameraStream) {
+
+            cameraStream
+                .getTracks()
+                .forEach(
+                    track =>
+                        track.stop()
+                );
+
+
+            cameraStream =
+                null;
+
+        }
+
+    }
+
+
+    function fecharCamera() {
+
+        pararCamera();
+
+
+        document.getElementById(
+            "cameraModalOverlay"
+        ).classList.remove(
+            "open"
+        );
+
+    }
+
+
+    function reiniciarCamera() {
+
+        abrirCamera();
+
+    }
+
+
+    /* =====================================================
+       CAPTURA + OCR
+    ===================================================== */
+
+    async function capturarFoto() {
+
+        const video =
+            document.getElementById(
+                "cameraVideo"
+            );
+
+
+        const canvas =
+            document.getElementById(
+                "cameraCanvas"
+            );
+
+
+        const status =
+            document.getElementById(
+                "cameraStatus"
+            );
+
+
+        canvas.width =
+            video.videoWidth;
+
+
+        canvas.height =
+            video.videoHeight;
+
+
+        const ctx =
+            canvas.getContext("2d");
+
+
+        ctx.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+
+        video.style.display =
+            "none";
+
+
+        canvas.style.display =
+            "block";
+
+
+        pararCamera();
+
+
+        document.getElementById(
+            "cameraCaptureBtn"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "cameraRetryBtn"
+        ).style.display =
+            "block";
+
+
+        status.style.display =
+            "block";
+
+
+        status.textContent =
+            "Lendo placa...";
+
+
+        try {
+
+            const result =
+                await Tesseract.recognize(
+                    canvas,
+                    "eng",
+                    {
+                        logger:
+                            () => {}
+                    }
+                );
+
+
+            const texto =
+                (
+                    result.data.text ||
+                    ""
+                )
+                .toUpperCase();
+
+
+            const somenteAlfanumerico =
+                texto.replace(
+                    /[^A-Z0-9]/g,
+                    ""
+                );
+
+
+            const match =
+                somenteAlfanumerico.match(
+                    /[A-Z]{3}[0-9][A-Z0-9][0-9]{2}/
+                );
+
+
+            const placaFinal =
+                match
+                    ? match[0]
+                    : somenteAlfanumerico.slice(
+                        0,
+                        7
+                    );
+
+
+            if (placaFinal) {
+
+                document.getElementById(
+                    "inputPlaca"
+                ).value =
+                    placaFinal;
+
+
+                status.textContent =
+                    "Placa reconhecida: " +
+                    placaFinal;
+
+            }
+
+            else {
+
+                status.textContent =
+                    "Não foi possível ler a placa.";
+
+            }
+
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Erro no OCR:",
+                error
+            );
+
+
+            status.textContent =
+                "Falha na leitura.";
+
+        }
+
+
+        setTimeout(
+            () => {
+
+                fecharCamera();
+
+            },
+            1200
+        );
+
+    }
+
+
+    /* =====================================================
+       HISTÓRICO
+    ===================================================== */
+
+    let calendarDate =
+        new Date();
+
+
+    let selectedHistoryDate =
+        null;
+
+
+    function alternarMenu() {
+
+        const navigation =
+            document.getElementById(
+                "sidebarNavigation"
+            );
+
+
+        const toggle =
+            document.querySelector(
+                ".menu-toggle"
+            );
+
+
+        const aberto =
+            navigation.classList.toggle(
+                "open"
+            );
+
+
+        toggle.setAttribute(
+            "aria-expanded",
+            aberto
+        );
+
+    }
+
+
+    function fecharMenu() {
+
+        const navigation =
+            document.getElementById(
+                "sidebarNavigation"
+            );
+
+
+        const toggle =
+            document.querySelector(
+                ".menu-toggle"
+            );
+
+
+        navigation.classList.remove(
+            "open"
+        );
+
+
+        toggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    }
+
+
+    const MESES = [
+
+        "janeiro",
+        "fevereiro",
+        "março",
+        "abril",
+        "maio",
+        "junho",
+        "julho",
+        "agosto",
+        "setembro",
+        "outubro",
+        "novembro",
+        "dezembro"
+
+    ];
+
+
+    const DIAS_SEMANA = [
+        "D",
+        "S",
+        "T",
+        "Q",
+        "Q",
+        "S",
+        "S"
+    ];
+
+
+    function abrirHistorico() {
+
+        fecharMenu();
+
+
+        document.getElementById(
+            "historyModalTitle"
+        ).textContent =
+            "Movimentações";
+
+
+        document.getElementById(
+            "historyListTitle"
+        ).style.display =
+            "block";
+
+
+        document.getElementById(
+            "historyList"
+        ).style.display =
+            "block";
+
+
+        document.getElementById(
+            "realtimeMovements"
+        ).style.display =
+            "block";
+
+
+        document.getElementById(
+            "movementForm"
+        ).style.display =
+            "block";
+
+        document.querySelector(
+            ".calendar-nav"
+        ).style.display =
+            "flex";
+
+        document.getElementById(
+            "calendarGrid"
+        ).style.display =
+            "grid";
+
+        document.getElementById(
+            "historyScopeLabel"
+        ).textContent =
+
+            currentBranchKey
+
+                ? "Movimentações de " +
+                    branches[
+                        currentBranchKey
+                    ].name
+
+                : "Movimentações de todas as sedes";
+
+
+        calendarDate =
+            new Date();
+
+
+        selectedHistoryDate =
+            toKey(
+                new Date()
+            );
+
+
+        renderCalendar();
+
+        renderMovementForm();
+
+        renderRealtimeMovements();
+
+        renderHistoryList();
+
+
+        document.getElementById(
+            "historyModalOverlay"
+        ).classList.add(
+            "open"
+        );
+
+    }
+
+
+    function abrirStatus() {
+
+        fecharMenu();
+
+
+        document.getElementById(
+            "historyModalTitle"
+        ).textContent =
+            "Status das movimentações";
+
+
+        document.getElementById(
+            "historyScopeLabel"
+        ).textContent =
+            "Auxiliares com movimentações em andamento";
+
+
+        document.getElementById(
+            "movementForm"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "historyListTitle"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "historyList"
+        ).style.display =
+            "none";
+
+
+        document.querySelector(
+            ".calendar-nav"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "calendarGrid"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "realtimeMovements"
+        ).style.display =
+            "block";
+
+
+        renderRealtimeMovements(true);
+
+
+        document.getElementById(
+            "historyModalOverlay"
+        ).classList.add(
+            "open"
+        );
+
+    }
+
+
+    function abrirCalendario() {
+
+        fecharMenu();
+
+
+        document.getElementById(
+            "historyModalTitle"
+        ).textContent =
+            "Calendário";
+
+
+        document.getElementById(
+            "historyScopeLabel"
+        ).textContent =
+            "Consulte as datas com movimentações";
+
+
+        calendarDate =
+            new Date();
+
+
+        selectedHistoryDate =
+            null;
+
+
+        document.getElementById(
+            "historyListTitle"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "historyList"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "realtimeMovements"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "movementForm"
+        ).style.display =
+            "none";
+
+        document.querySelector(
+            ".calendar-nav"
+        ).style.display =
+            "flex";
+
+        document.getElementById(
+            "calendarGrid"
+        ).style.display =
+            "grid";
+
+
+        renderCalendar();
+
+
+        document.getElementById(
+            "historyModalOverlay"
+        ).classList.add(
+            "open"
+        );
+
+    }
+
+
+    function fecharHistorico() {
+
+        document.getElementById(
+            "historyModalOverlay"
+        ).classList.remove(
+            "open"
+        );
+
+    }
+
+
+    function mudarMes(delta) {
+
+        calendarDate.setMonth(
+            calendarDate.getMonth() +
+            delta
+        );
+
+
+        renderCalendar();
+
+    }
+
+
+    function renderCalendar() {
+
+        const label =
+            document.getElementById(
+                "calendarLabel"
+            );
+
+
+        label.textContent =
+            MESES[
+                calendarDate.getMonth()
+            ] +
+            " de " +
+            calendarDate.getFullYear();
+
+
+        const grid =
+            document.getElementById(
+                "calendarGrid"
+            );
+
+
+        grid.innerHTML = "";
+
+
+        DIAS_SEMANA.forEach(
+            dia => {
+
+                const element =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                element.className =
+                    "dow";
+
+
+                element.textContent =
+                    dia;
+
+
+                grid.appendChild(
+                    element
+                );
+
+            }
+        );
+
+
+        const year =
+            calendarDate.getFullYear();
+
+
+        const month =
+            calendarDate.getMonth();
+
+
+        const firstDay =
+            new Date(
+                year,
+                month,
+                1
+            ).getDay();
+
+
+        const totalDays =
+            new Date(
+                year,
+                month + 1,
+                0
+            ).getDate();
+
+
+        const todayKey =
+            toKey(
+                new Date()
+            );
+
+
+        for (
+            let i = 0;
+            i < firstDay;
+            i++
+        ) {
+
+            const empty =
+                document.createElement(
+                    "div"
+                );
+
+
+            empty.className =
+                "cal-day empty";
+
+
+            grid.appendChild(
+                empty
+            );
+
+        }
+
+
+        for (
+            let day = 1;
+            day <= totalDays;
+            day++
+        ) {
+
+            const dateObj =
+                new Date(
+                    year,
+                    month,
+                    day
+                );
+
+
+            const key =
+                toKey(
+                    dateObj
+                );
+
+
+            const hasEvents =
+                !!historyLog[key] &&
+                (
+                    !currentBranchKey ||
+                    historyLog[key].some(
+                        entry =>
+                            entry.branchKey ===
+                            currentBranchKey
+                    )
+                );
+
+
+            const cell =
+                document.createElement(
+                    "div"
+                );
+
+
+            cell.className =
+                "cal-day" +
+
+                (
+                    hasEvents
+                        ? " has-events"
+                        : ""
+                ) +
+
+                (
+                    key === todayKey
+                        ? " today"
+                        : ""
+                ) +
+
+                (
+                    key === selectedHistoryDate
+                        ? " selected"
+                        : ""
+                );
+
+
+            cell.textContent =
+                day;
+
+
+            cell.onclick = () => {
+
+                selectedHistoryDate =
+                    key;
+
+
+                renderCalendar();
+
+                renderHistoryList();
+
+            };
+
+
+            grid.appendChild(
+                cell
+            );
+
+        }
+
+    }
+
+
+    function renderHistoryList() {
+
+        const titleEl =
+            document.getElementById(
+                "historyListTitle"
+            );
+
+
+        const listEl =
+            document.getElementById(
+                "historyList"
+            );
+
+
+        listEl.innerHTML = "";
+
+
+        if (!selectedHistoryDate) {
+
+            titleEl.textContent =
+                "Selecione um dia";
+
+            return;
+
+        }
+
+
+        const [
+            year,
+            month,
+            day
+        ] =
+            selectedHistoryDate.split("-");
+
+
+        titleEl.textContent =
+            "Movimentações em " +
+            day +
+            "/" +
+            month +
+            "/" +
+            year;
+
+
+        let entries =
+            historyLog[
+                selectedHistoryDate
+            ] || [];
+
+
+        if (currentBranchKey) {
+
+            entries =
+                entries.filter(
+                    entry =>
+                        entry.branchKey ===
+                        currentBranchKey
+                );
+
+        }
+
+
+        if (
+            entries.length === 0
+        ) {
+
+            listEl.innerHTML = `
+
+                <div class="history-empty">
+
+                    Nenhuma movimentação
+                    registrada neste dia.
+
+                </div>
+
+            `;
+
+
+            return;
+
+        }
+
+
+        entries.forEach(
+            entry => {
+
+                const li =
+                    document.createElement(
+                        "li"
+                    );
+
+
+                li.className =
+                    "history-item";
+
+
+                li.innerHTML = `
+
+                    <span class="h-time">
+                        ${entry.time}
+                    </span>
+
+                    <span class="h-plate">
+                        ${entry.plate}
+                    </span>
+
+                    <span>
+                        ${entry.action}
+                        ${
+                            entry.status
+                                ? `<small class="history-status ${
+                                    entry.status === "Concluída"
+                                        ? "completed"
+                                        : ""
+                                }">${entry.status}</small>`
+                                : ""
+                        }
+                    </span>
+
+                    <span class="h-branch">
+                        ${entry.route || branches[
+                            entry.branchKey
+                        ].name}
+                    </span>
+
+                `;
+
+
+                listEl.appendChild(
+                    li
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       FECHAR MODAIS CLICANDO FORA
+    ===================================================== */
+
+    document.addEventListener(
+        "click",
+        function(event) {
+
+            const overlays =
+                document.querySelectorAll(
+                    ".modal-overlay"
+                );
+
+
+            overlays.forEach(
+                overlay => {
+
+                    if (
+                        event.target ===
+                        overlay
+                    ) {
+
+                        overlay.classList.remove(
+                            "open"
+                        );
+
+
+                        if (
+                            overlay.id ===
+                            "cameraModalOverlay"
+                        ) {
+
+                            pararCamera();
+
+                        }
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+
+    /* =====================================================
+       INICIALIZAÇÃO
+    ===================================================== */
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        () => {
+
+            renderBranches();
+
+
+            document.getElementById(
+                "sidebarNavigation"
+            ).addEventListener(
+                "click",
+                event => {
+
+                    if (
+                        event.target.closest(
+                            ".menu-item"
+                        )
+                    ) {
+
+                        fecharMenu();
+
+                    }
+
+                }
+            );
+        }
+    );
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lions Seminovos | Login</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f5f7;
+            color: #222;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+        }
+
+
+        /* =========================
+           LADO ESQUERDO
+        ========================= */
+
+        .left-side {
+            width: 43%;
+            min-height: 100vh;
+
+            position: relative;
+            overflow: hidden;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #ff0909,
+                    #e60000 50%,
+                    #a80000
+                );
+
+            display: flex;
+            align-items: center;
+        }
+
+        .left-side::before {
+            content: "";
+
+            position: absolute;
+
+            width: 620px;
+            height: 620px;
+
+            border-radius: 50%;
+
+            background: rgba(255, 255, 255, 0.06);
+
+            right: -280px;
+            top: 50%;
+
+            transform: translateY(-50%);
+        }
+
+        .left-side::after {
+            content: "";
+
+            position: absolute;
+
+            width: 350px;
+            height: 350px;
+
+            border-radius: 50%;
+
+            background: rgba(0, 0, 0, 0.05);
+
+            left: -180px;
+            bottom: -170px;
+        }
+
+        .left-content {
+            width: 100%;
+            min-height: 100vh;
+
+            padding: 60px;
+
+            position: relative;
+            z-index: 2;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .system-info {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+
+            color: white;
+        }
+
+        .system-icon {
+            width: 58px;
+            height: 58px;
+
+            border: 2px solid white;
+            border-radius: 13px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .system-info h2 {
+            font-size: 21px;
+            margin-bottom: 5px;
+        }
+
+        .system-info p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+
+        /* =========================
+           LADO DIREITO
+        ========================= */
+
+        .right-side {
+            width: 57%;
+            min-height: 100vh;
+
+            padding: 40px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            flex-direction: column;
+        }
+
+
+        /* =========================
+           CARD
+        ========================= */
+
+        .card {
+    width: 100%;
+    max-width: 570px;
+
+    background: #e60000;
+
+    border-radius: 20px;
+
+    padding: 45px 50px;
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.15);
+
+    color: white;
+}
+        /* =========================
+           LOGO
+        ========================= */
+
+        .login-logo {
+            text-align: center;
+
+            margin-bottom: 20px;
+        }
+
+        .login-logo img {
+            width: 190px;
+        }
+
+
+        /* =========================
+           CABEÇALHO
+        ========================= */
+
+        .header {
+            text-align: center;
+
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+    font-size: 31px;
+    margin-bottom: 10px;
+    color: white;
+}
+
+.header p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 15px;
+    line-height: 1.5;
+}
+        /* =========================
+           FORMULÁRIO
+        ========================= */
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+    display: block;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    margin-bottom: 8px;
+
+    color: white;
+}
+.input {
+    width: 100%;
+    height: 56px;
+
+    display: flex;
+    align-items: center;
+
+    border: 1px solid #ddd;
+
+    border-radius: 10px;
+
+    padding: 0 15px;
+
+    background: white;
+
+    transition: 0.2s;
+}
+
+.input input {
+    width: 100%;
+    height: 100%;
+
+    border: none;
+    outline: none;
+
+    font-size: 15px;
+
+    background: transparent;
+
+    color: #222;
+}
+
+.input-icon {
+    width: 24px;
+
+    margin-right: 10px;
+
+    color: #555;
+
+    font-size: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+        /* =========================
+           BOTÃO ENTRAR
+        ========================= */
+
+        .btn-primary {
+    width: 100%;
+    height: 56px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background: white;
+
+    color: #e60000;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.btn-primary:hover {
+    background: #f5f5f5;
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.15);
+}
+        /* =========================
+           ESQUECI SENHA
+        ========================= */
+
+        .forgot {
+    display: block;
+
+    text-align: center;
+
+    margin-top: 18px;
+
+    color: white;
+
+    font-size: 14px;
+
+    text-decoration: none;
+}
+
+.forgot:hover {
+    text-decoration: underline;
+}
+
+        /* =========================
+           DIVISOR
+        ========================= */
+
+        .divider {
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+            margin: 25px 0;
+        }
+
+        .divider::before,
+.divider::after {
+    content: "";
+
+    flex: 1;
+
+    height: 1px;
+
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.divider span {
+    color: white;
+
+    font-size: 14px;
+}
+        .divider span {
+            color: #999;
+
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           BOTÃO CADASTRAR
+        ========================= */
+
+        .register-button {
+    width: 100%;
+    height: 56px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background: white;
+
+    color: #e60000;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    text-decoration: none;
+
+    transition: 0.2s;
+}
+
+.register-button:hover {
+    background: #f5f5f5;
+}
+
+        footer {
+            margin-top: 23px;
+
+            color: #999;
+
+            font-size: 13px;
+
+            text-align: center;
+        }
+
+        .flash {
+            margin-bottom: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255,255,255,.18);
+            color: white;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .flash:empty {
+            display: none;
+        }
+
+
+        /* =========================
+           RESPONSIVO
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            .page {
+                flex-direction: column;
+            }
+
+            .left-side {
+                width: 100%;
+                min-height: 220px;
+            }
+
+            .left-content {
+                min-height: 220px;
+
+                padding: 35px;
+            }
+
+            .system-info {
+                display: none;
+            }
+
+            .right-side {
+                width: 100%;
+
+                min-height: auto;
+
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            .card {
+                padding: 30px 22px;
+            }
+
+            .login-logo img {
+                width: 165px;
+            }
+
+            .header h1 {
+                font-size: 27px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <main class="page">
+
+
+        <section class="left-side">
+
+            <div class="left-content">
+
+                <div class="system-info">
+
+                    <div class="system-icon">
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Sistema de Controle
+                        </h2>
+
+                        <p>
+                            de Estoque de Veículos
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="right-side">
+
+
+            <div class="card">
+
+
+                <div class="login-logo">
+
+                    <img
+                        src="lions.png"
+                        alt="Lions Seminovos"
+                    >
+
+                </div>
+
+
+                <div class="header">
+
+                    <h1>
+                        Bem-vindo(a)!
+                    </h1>
+
+                    <p>
+                        Faça login para acessar o
+                        sistema de controle de
+                        estoque de veículos.
+                    </p>
+
+                </div>
+
+                        <div class="flash" id="flashMessage"></div>
+
+
+
+                <form method="post" action="{{ url_for('login_post') }}">
+
+
+                    <div class="form-group">
+
+                        <label for="usuario">
+                            Usuário
+                        </label>
+
+                        <div class="input">
+
+                            <span class="input-icon">
+                                
+                            </span>
+
+                            <input
+                                type="text"
+                                id="usuario"
+                                name="usuario"
+                                placeholder="Digite seu usuário"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="senha">
+                            Senha
+                        </label>
+
+                        <div class="input">
+
+                            <span class="input-icon">
+                                
+                            </span>
+
+                            <input
+                                type="password"
+                                id="senha"
+                                name="senha"
+                                placeholder="Digite sua senha"
+                                required
+                            >
+
+                            <span
+                                class="input-icon"
+                                style="cursor:pointer"
+                                onclick="mostrarSenha()"
+                            >
+                                👁
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                    >
+                        Entrar
+                    </button>
+
+                </form>
+
+
+
+                <a
+                    href="#"
+                    class="forgot"
+                >
+                    Esqueceu sua senha?
+                </a>
+
+
+
+                <div class="divider">
+
+                    <span>ou</span>
+
+                </div>
+
+
+
+                <a
+                    href="cadastro.html"
+                    class="register-button"
+                >
+
+                    <span>
+                        
+                    </span>
+
+                    Cadastrar-se
+
+                </a>
+
+
+            </div>
+
+
+            <footer>
+
+                © 2026 Lions Seminovos.
+                Todos os direitos reservados.
+
+            </footer>
+
+
+        </section>
+
+    </main>
+
+
+    <script>
+
+        function mostrarSenha() {
+
+            const senha =
+                document.getElementById("senha");
+
+            if (senha.type === "password") {
+
+                senha.type = "text";
+
+            } else {
+
+                senha.type = "password";
+
+            }
+
+        }
+
+    </script>
+
+
+</body>
+
+</html>

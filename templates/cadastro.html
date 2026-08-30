@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Lions Seminovos | Cadastro</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+
+            min-height: 100vh;
+
+            background: #f4f5f7;
+
+            color: #222;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 30px;
+        }
+
+        .cadastro-card {
+
+            width: 100%;
+
+            max-width: 620px;
+
+            background: #e60000;
+
+            border-radius: 22px;
+
+            padding: 45px 50px;
+
+            box-shadow:
+                0 20px 60px
+                rgba(0, 0, 0, 0.15);
+
+            color: white;
+        }
+
+        .logo {
+
+            text-align: center;
+
+            margin-bottom: 22px;
+        }
+
+
+        .logo img {
+
+            width: 190px;
+
+            height: auto;
+        }
+
+        .header {
+
+            text-align: center;
+
+            margin-bottom: 32px;
+        }
+
+
+        .header h1 {
+
+            font-size: 31px;
+
+            margin-bottom: 10px;
+        }
+
+
+        .header p {
+
+            font-size: 15px;
+
+            line-height: 1.5;
+
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-grid {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 20px;
+        }
+
+
+        .full {
+
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+
+            margin-bottom: 2px;
+        }
+
+
+        .form-group label {
+
+            display: block;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+
+            color: white;
+        }
+
+        .input-box {
+
+            width: 100%;
+
+            height: 54px;
+
+            background: white;
+
+            border: 1px solid #ddd;
+
+            border-radius: 10px;
+
+            padding: 0 15px;
+
+            display: flex;
+
+            align-items: center;
+
+            transition: 0.2s;
+        }
+
+
+        .input-box:focus-within {
+
+            border-color: white;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(255,255,255,0.25);
+        }
+
+
+        .input-icon {
+
+            width: 24px;
+
+            margin-right: 10px;
+
+            font-size: 17px;
+
+            color: #666;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+        }
+
+
+        .input-box input,
+        .input-box select {
+
+            width: 100%;
+
+            height: 100%;
+
+            border: none;
+
+            outline: none;
+
+            background: transparent;
+
+            color: #222;
+
+            font-size: 15px;
+        }
+
+
+        .input-box input::placeholder {
+
+            color: #999;
+        }
+
+        .btn-cadastrar {
+
+            width: 100%;
+
+            height: 56px;
+
+            border: none;
+
+            border-radius: 10px;
+
+            background: white;
+
+            color: #e60000;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            margin-top: 28px;
+
+            transition: 0.2s;
+        }
+
+
+        .btn-cadastrar:hover {
+
+            background: #f4f4f4;
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 8px 20px
+                rgba(0, 0, 0, 0.15);
+        }
+
+        .voltar {
+
+            display: block;
+
+            text-align: center;
+
+            margin-top: 20px;
+
+            color: white;
+
+            font-size: 14px;
+
+            text-decoration: none;
+
+            cursor: pointer;
+        }
+
+
+        .voltar:hover {
+
+            text-decoration: underline;
+        }
+
+        .flash {
+            margin-bottom: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255,255,255,.18);
+            color: white;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .flash:empty {
+            display: none;
+        }
+
+        @media (max-width: 650px) {
+
+            body {
+
+                padding: 15px;
+            }
+
+
+            .cadastro-card {
+
+                padding: 35px 25px;
+            }
+
+
+            .form-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .full {
+
+                grid-column: auto;
+            }
+
+
+            .logo img {
+
+                width: 165px;
+            }
+
+
+            .header h1 {
+
+                font-size: 27px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <main class="cadastro-card">
+
+        <div class="logo">
+
+            <img
+                src="lions.png"
+                alt="Lions Seminovos"
+            >
+
+        </div>
+
+        <div class="header">
+
+            <h1>
+                Criar conta
+            </h1>
+
+            <p>
+                Cadastre seus dados para acessar
+                o sistema de controle de veículos.
+            </p>
+
+        </div>
+        
+                <div class="flash">{{ get_flashed_messages() | join(' ') }}</div>
+
+
+        <form method="post" action="{{ url_for('register_post') }}">
+
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+
+                    <label for="nome">
+                        Nome completo
+                    </label>
+
+                    <div class="input-box">
+
+                        <span class="input-icon">
+                            
+                        </span>
+
+                        <input
+                            type="text"
+                            id="nome"
+                            name="nome"
+                            placeholder="Digite seu nome completo"
+                            value="{{ form_data.get('nome', '') }}"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="usuario">
+                        Usuário
+                    </label>
+
+                    <div class="input-box">
+
+                        <span class="input-icon">
+                            @
+                        </span>
+
+                        <input
+                            type="text"
+                            id="usuario"
+                            name="usuario"
+                            placeholder="Crie seu usuário"
+                            value="{{ form_data.get('usuario', '') }}"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="email">
+                        E-mail
+                    </label>
+
+                    <div class="input-box">
+
+                        <span class="input-icon">
+                            ✉
+                        </span>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Digite seu e-mail"
+                            value="{{ form_data.get('email', '') }}"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="senha">
+                        Senha
+                    </label>
+
+                    <div class="input-box">
+
+                        <span class="input-icon">
+                            
+                        </span>
+
+                        <input
+                            type="password"
+                            id="senha"
+                            name="senha"
+                            placeholder="Crie sua senha"
+                            required
+                        >
+
+                        <span
+                            class="input-icon"
+                            style="cursor: pointer;"
+                            onclick="mostrarSenha('senha', this)"
+                        >
+                            👁
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="confirmarSenha">
+                        Confirmar senha
+                    </label>
+
+                    <div class="input-box">
+
+                        <span class="input-icon">
+                            
+                        </span>
+
+                        <input
+                            type="password"
+                            id="confirmarSenha"
+                            name="confirmarSenha"
+                            placeholder="Confirme sua senha"
+                            required
+                        >
+
+                        <span
+                            class="input-icon"
+                            style="cursor: pointer;"
+                            onclick="mostrarSenha('confirmarSenha', this)"
+                        >
+                            👁
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SETOR -->
+
+                <div class="form-group full">
+
+                    <label for="setor">
+                        Setor
+                    </label>
+
+                    <div class="input-box">
+
+                        <span class="input-icon">
+                            
+                        </span>
+
+                        <select
+                            id="setor"
+                            name="setor"
+                            required
+                        >
+
+                            <option value="" {% if not form_data.get('setor') %}selected{% endif %}>
+                                Selecione seu setor
+                            </option>
+
+                            <option value="operacional" {% if form_data.get('setor') == 'operacional' %}selected{% endif %}>
+                                Operacional
+                            </option>
+
+                            <option value="vendas" {% if form_data.get('setor') == 'vendas' %}selected{% endif %}>
+                                Vendas
+                            </option>
+
+                            <option value="administrativo" {% if form_data.get('setor') == 'administrativo' %}selected{% endif %}>
+                                Administrativo
+                            </option>
+
+                            <option value="gerencia" {% if form_data.get('setor') == 'gerencia' %}selected{% endif %}>
+                                Gerência
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+            <button
+                type="submit"
+                class="btn-cadastrar"
+            >
+                Criar conta
+            </button>
+
+
+        </form>
+
+        <a
+            href="{{ url_for('login') }}"
+            class="voltar"
+        >
+            ← Voltar para o login
+        </a>
+
+
+    </main>
+
+
+    <script>
+
+        function mostrarSenha(id, elemento) {
+
+            const campo =
+                document.getElementById(id);
+
+
+            if (campo.type === "password") {
+
+                campo.type = "text";
+
+                elemento.textContent = "🙈";
+
+            } else {
+
+                campo.type = "password";
+
+                elemento.textContent = "👁";
+
+            }
+
+        }
+
+    </script>
+
+
+</body>
+
+</html>

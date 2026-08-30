@@ -1,0 +1,13 @@
+# Credenciais e configurações locais
+.env
+
+# Bancos locais e caches
+*.db
+__pycache__/
+*.py[cod]
+
+# Ambiente virtual e arquivos do sistema
+.venv/
+venv/
+.DS_Store
+Thumbs.db
