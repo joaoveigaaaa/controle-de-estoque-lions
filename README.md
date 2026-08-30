@@ -1,6 +1,6 @@
 # Lions Seminovos — Controle de Estoque
 
-Sistema web para controle de veículos, movimentações entre sedes e deliveries.
+Sistema web para controle de veículos, movimentações entre sedes e entregas para os clientes.
 
 ## Recursos
 
