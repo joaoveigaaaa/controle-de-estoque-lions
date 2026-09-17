@@ -2,8 +2,11 @@ import base64
 import io
 import os
 import re
+import secrets
 import smtplib
-from datetime import datetime
+import ssl
+from html import escape
+from datetime import datetime, timedelta
 from email.message import EmailMessage
 from functools import wraps
 from pathlib import Path
@@ -114,6 +117,20 @@ def init_database():
             ) ENGINE=InnoDB
             """
         )
+        user_columns = {
+            column["Field"]
+            for column in connection.execute("SHOW COLUMNS FROM users").fetchall()
+        }
+        if "activation_code_hash" not in user_columns:
+            connection.execute(
+                "ALTER TABLE users ADD COLUMN activation_code_hash VARCHAR(255) NULL"
+            )
+        if "activation_attempts" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN activation_attempts INT NOT NULL DEFAULT 0")
+        if "activation_code_expires_at" not in user_columns:
+            connection.execute(
+                "ALTER TABLE users ADD COLUMN activation_code_expires_at DATETIME NULL"
+            )
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS branches (
@@ -183,43 +200,61 @@ def activation_serializer():
     return URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="lions-account-activation")
 
 
-def activation_token(user_id, email):
-    return activation_serializer().dumps({"user_id": user_id, "email": email})
-
-
-def send_activation_email(name, email, token):
+def send_confirmation_email(name, email, code):
     required = ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM")
     if not all(app.config[key] for key in required):
         raise RuntimeError("O servidor de e-mail ainda não foi configurado.")
 
-    activation_url = url_for("activate_account", token=token, _external=True)
     message = EmailMessage()
-    message["Subject"] = "Ative sua conta | Lions Seminovos"
+    message["Subject"] = "Código de confirmação | Lions Seminovos"
     message["From"] = app.config["SMTP_FROM"]
     message["To"] = email
     message.set_content(
         f"Olá, {name}!\n\n"
-        "Sua conta no sistema Lions Seminovos foi criada. "
-        "Para ativá-la, abra o link abaixo em até 24 horas:\n\n"
-        f"{activation_url}\n\n"
+        "Falta apenas confirmar seu e-mail para concluir o cadastro.\n\n"
+        f"Seu código de confirmação é: {code}\n\n"
+        "O código expira em 10 minutos.\n\n"
         "Se você não solicitou este cadastro, ignore esta mensagem."
     )
     message.add_alternative(
         f"""\
         <html><body style="font-family:Arial,sans-serif;color:#222">
-          <h2>Olá, {name}!</h2>
-          <p>Sua conta no sistema Lions Seminovos foi criada.</p>
-          <p><a href="{activation_url}" style="display:inline-block;background:#e60000;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none">Ativar conta</a></p>
-          <p>Este link expira em 24 horas. Se você não solicitou o cadastro, ignore este e-mail.</p>
+          <h2>Olá, {escape(name)}!</h2>
+          <p>Falta apenas confirmar seu e-mail para concluir o cadastro.</p>
+          <p>Use o código abaixo para confirmar seu e-mail:</p>
+          <p style="font-size:28px;font-weight:bold;letter-spacing:6px;color:#e60000">{code}</p>
+          <p>O código expira em 10 minutos. Se você não solicitou o cadastro, ignore este e-mail.</p>
         </body></html>
         """,
         subtype="html",
     )
 
+    deliver_email(message)
+
+
+def deliver_email(message):
+    if not all(app.config.get(key) for key in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM")):
+        raise RuntimeError("E-mail não configurado.")
     with smtplib.SMTP(app.config["SMTP_HOST"], app.config["SMTP_PORT"], timeout=15) as smtp:
-        smtp.starttls()
+        smtp.starttls(context=ssl.create_default_context())
         smtp.login(app.config["SMTP_USERNAME"], app.config["SMTP_PASSWORD"])
         smtp.send_message(message)
+
+
+def send_welcome_email(name, email):
+    message = EmailMessage()
+    message["Subject"] = "Conta criada com sucesso! Bem-vindo à Lions Seminovos"
+    message["From"] = app.config["SMTP_FROM"]
+    message["To"] = email
+    message.set_content(f"Olá, {name}!\n\nSua conta foi criada com sucesso e seu e-mail foi confirmado.\nBem-vindo à Lions Seminovos! Você já pode entrar com seu usuário ou e-mail e a senha cadastrada.")
+    message.add_alternative(f'''<html><body style="font-family:Arial,sans-serif;background:#f4f5f7;padding:24px;color:#222">
+      <div style="max-width:520px;margin:auto;background:white;padding:32px;border-radius:16px">
+      <h2 style="color:#e60000">Bem-vindo à Lions Seminovos!</h2>
+      <p>Olá, {escape(name)}!</p><h3>Conta criada com sucesso.</h3>
+      <p>Seu e-mail foi confirmado. Tudo pronto para começar!</p>
+      <p>Entre no aplicativo com seu usuário ou e-mail e a senha que cadastrou.</p>
+      <p>Equipe Lions Seminovos</p></div></body></html>''', subtype="html")
+    deliver_email(message)
 
 
 def login_required(view):
@@ -234,9 +269,10 @@ def login_required(view):
 
 
 @app.get("/")
+@app.get("/index.html")
 def login():
     if session.get("user_id"):
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("app_page"))
     return render_template("index.html")
 
 
@@ -247,15 +283,14 @@ def login_post():
 
     with db_connection() as connection:
         user = connection.execute(
-            "SELECT * FROM users WHERE username = ?", (username,)
+            "SELECT * FROM users WHERE username = ? OR email = ?", (username, username.lower())
         ).fetchone()
 
     if not user or not check_password_hash(user["password_hash"], password):
-        flash("Usuário ou senha inválidos.", "error")
-        return redirect(url_for("login"))
+        return redirect(url_for("login", erro="Usuário/e-mail ou senha inválidos."))
     if not user["is_active"]:
-        flash("Ative sua conta pelo link enviado ao seu e-mail antes de entrar.", "error")
-        return redirect(url_for("login"))
+        session["pending_email"] = user["email"]
+        return redirect(url_for("confirm_email", erro="Confirme seu e-mail para entrar. Se necessário, solicite um novo código."))
 
     session.clear()
     session["user_id"] = user["id"]
@@ -265,10 +300,7 @@ def login_post():
 
 @app.get("/cadastro")
 def register():
-    return render_template(
-        "cadastro.html",
-        form_data=session.pop("register_form_data", {}),
-    )
+    return render_template("cadastro.html")
 
 
 @app.get("/cadastro.html")
@@ -282,6 +314,7 @@ def logo():
 
 
 @app.post("/cadastro")
+@app.post("/cadastro.html")
 def register_post():
     name = request.form.get("nome", "").strip()
     username = request.form.get("usuario", "").strip()
@@ -290,78 +323,156 @@ def register_post():
     confirmation = request.form.get("confirmarSenha", "")
     department = request.form.get("setor", "").strip()
 
-    session["register_form_data"] = {
-        "nome": name,
-        "usuario": username,
-        "email": email,
-        "setor": department,
-    }
-
     if not all((name, username, email, password, confirmation, department)):
-        flash("Preencha todos os campos.", "error")
-        return redirect(url_for("register"))
+        return redirect(url_for("register", erro="Preencha todos os campos."))
     if len(password) < 8:
-        flash("A senha deve ter pelo menos 8 caracteres.", "error")
-        return redirect(url_for("register"))
+        return redirect(url_for("register", erro="A senha deve ter pelo menos 8 caracteres."))
+    if len(name) > 120 or len(email) > 255 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        return redirect(url_for("register", erro="Confira o nome e informe um e-mail completo e válido."))
+    if department not in ("operacional", "vendas", "administrativo", "gerencia"):
+        return redirect(url_for("register", erro="Selecione um setor válido."))
     if password != confirmation:
-        flash("As senhas não coincidem.", "error")
-        return redirect(url_for("register"))
+        return redirect(url_for("register", erro="As senhas não coincidem."))
     if not re.fullmatch(r"[A-Za-z0-9._-]{3,30}", username):
-        flash("Usuário: use 3 a 30 letras, números, ponto, hífen ou sublinhado.", "error")
-        return redirect(url_for("register"))
+        return redirect(url_for("register", erro="Usuário inválido. Use de 3 a 30 letras, números, ponto, hífen ou sublinhado."))
 
     try:
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        expires_at = datetime.utcnow() + timedelta(minutes=10)
+        password_hash = generate_password_hash(password)
+        code_hash = generate_password_hash(code)
+
         with db_connection() as connection:
-            cursor = connection.execute(
-                """
-                INSERT INTO users (name, username, email, password_hash, department, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (name, username, email, generate_password_hash(password), department, datetime.utcnow().isoformat()),
-            )
-            token = activation_token(cursor.lastrowid, email)
-            send_activation_email(name, email, token)
+            email_user = connection.execute(
+                "SELECT id, username, is_active, password_hash FROM users WHERE email = ? FOR UPDATE", (email,)
+            ).fetchone()
+            username_user = connection.execute(
+                "SELECT id FROM users WHERE username = ?", (username,)
+            ).fetchone()
+
+            if email_user and email_user["is_active"]:
+                return redirect(url_for("register", erro="Já existe uma conta confirmada com esse e-mail."))
+            if username_user and (not email_user or username_user["id"] != email_user["id"]):
+                return redirect(url_for("register", erro="Esse usuário já está em uso. Escolha outro."))
+
+            if email_user:
+                if not check_password_hash(email_user["password_hash"], password):
+                    return redirect(url_for("register", erro="Existe um cadastro pendente. Use a senha informada no primeiro cadastro para continuar."))
+                session["pending_email"] = email
+                return redirect(url_for("confirm_email", erro="Seu cadastro está pendente. Digite o código recebido ou clique em reenviar."))
+            else:
+                connection.execute(
+                    """
+                    INSERT INTO users (
+                        name, username, email, password_hash, department, created_at,
+                        activation_code_hash, activation_code_expires_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (name, username, email, password_hash, department, datetime.utcnow(), code_hash, expires_at),
+                )
     except MySQLError as error:
-        if error.errno == 1062:
-            flash("Já existe uma conta com esse usuário ou e-mail.", "error")
-        else:
-            flash("Não foi possível salvar o cadastro no banco de dados.", "error")
-        return redirect(url_for("register"))
-    except RuntimeError:
-        flash("Não foi possível enviar o e-mail de ativação. Contate o administrador.", "error")
-        return redirect(url_for("register"))
-    except (smtplib.SMTPException, OSError, TimeoutError):
-        flash("Não foi possível enviar o e-mail de ativação. Tente novamente mais tarde.", "error")
-        return redirect(url_for("register"))
+        return redirect(url_for("register", erro="Não foi possível salvar o cadastro no banco de dados."))
 
-    flash("Cadastro realizado. Verifique seu e-mail e ative a conta para entrar.", "success")
-    session.pop("register_form_data", None)
-    return redirect(url_for("login"))
-
-
-@app.get("/ativar/<token>")
-def activate_account(token):
+    session["pending_email"] = email
     try:
-        payload = activation_serializer().loads(token, max_age=60 * 60 * 24)
-    except SignatureExpired:
-        flash("O link de ativação expirou. Solicite um novo link.", "error")
-        return redirect(url_for("login"))
-    except BadSignature:
-        flash("Link de ativação inválido.", "error")
-        return redirect(url_for("login"))
+        send_confirmation_email(name, email, code)
+    except RuntimeError:
+        return redirect(url_for("confirm_email", erro="Cadastro salvo. Não foi possível enviar o e-mail. Tente reenviar o código."))
+    except (smtplib.SMTPException, OSError, TimeoutError):
+        return redirect(url_for("confirm_email", erro="Cadastro salvo. Não foi possível enviar o código agora. Tente reenviar em um minuto."))
+
+    return redirect(url_for("confirm_email", enviado="1"))
+
+
+@app.get("/confirmar-email")
+def confirm_email():
+    return render_template("confirmar_email.html")
+
+
+@app.get("/api/confirmacao")
+def confirmation_context():
+    response = jsonify(email=session.get("pending_email", ""))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/reenviar-codigo")
+def resend_confirmation():
+    email = session.get("pending_email")
+    if not email:
+        return redirect(url_for("login", erro="Entre com seu usuário e senha para continuar a confirmação."))
+    with db_connection() as connection:
+        user = connection.execute("SELECT * FROM users WHERE email = ? FOR UPDATE", (email,)).fetchone()
+        if not user or user["is_active"]:
+            return redirect(url_for("login"))
+        expires = user["activation_code_expires_at"]
+        if expires and datetime.utcnow() < expires - timedelta(minutes=9):
+            return redirect(url_for("confirm_email", erro="Aguarde um minuto entre os envios de código."))
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        connection.execute("UPDATE users SET activation_code_hash = ?, activation_code_expires_at = ?, activation_attempts = 0 WHERE id = ?", (generate_password_hash(code), datetime.utcnow() + timedelta(minutes=10), user["id"]))
+    try:
+        send_confirmation_email(user["name"], email, code)
+    except (RuntimeError, smtplib.SMTPException, OSError):
+        return redirect(url_for("confirm_email", erro="Não foi possível enviar agora. Tente novamente em um minuto."))
+    return redirect(url_for("confirm_email", enviado="1"))
+
+
+@app.post("/confirmar-email")
+def confirm_email_post():
+    email = session.get("pending_email")
+    code = request.form.get("code", "").strip()
+    if not email:
+        return redirect(url_for("login", erro="Entre com seu usuário e senha para continuar a confirmação."))
+    if not re.fullmatch(r"[0-9]{6}", code):
+        return redirect(url_for("confirm_email", erro="Digite os seis números do código."))
 
     with db_connection() as connection:
         user = connection.execute(
-            "SELECT id FROM users WHERE id = ? AND email = ?",
-            (payload["user_id"], payload["email"]),
+            """
+            SELECT id, name, activation_attempts, activation_code_hash, activation_code_expires_at, is_active
+            FROM users WHERE email = ? FOR UPDATE
+            """,
+            (email,),
         ).fetchone()
-        if not user:
-            flash("Conta não encontrada.", "error")
+        if not user or not user["activation_code_hash"]:
+            return redirect(url_for("confirm_email", erro="Código indisponível. Solicite um novo código."))
+        if user["is_active"]:
             return redirect(url_for("login"))
-        connection.execute("UPDATE users SET is_active = 1 WHERE id = ?", (user["id"],))
+        if not user["activation_code_expires_at"] or datetime.utcnow() > user["activation_code_expires_at"]:
+            return redirect(url_for("confirm_email", erro="Código expirado. Clique em reenviar para receber outro."))
+        if user["activation_attempts"] >= 5:
+            return redirect(url_for("confirm_email", erro="Limite de tentativas atingido. Solicite um novo código."))
+        if not check_password_hash(user["activation_code_hash"], code):
+            connection.execute("UPDATE users SET activation_attempts = activation_attempts + 1 WHERE id = ?", (user["id"],))
+            return redirect(url_for("confirm_email", erro="Código incorreto. Confira o último e-mail recebido."))
+        connection.execute(
+            """
+            UPDATE users
+            SET is_active = 1,
+                activated_at = ?,
+                activation_code_hash = NULL,
+                activation_code_expires_at = NULL
+            WHERE id = ?
+            """,
+            (datetime.utcnow(), user["id"]),
+        )
 
-    flash("Conta ativada com sucesso. Você já pode entrar.", "success")
-    return redirect(url_for("login"))
+    session.pop("pending_email", None)
+    session["account_created"] = True
+    try:
+        send_welcome_email(user["name"], email)
+    except (RuntimeError, smtplib.SMTPException, OSError):
+        app.logger.warning("Conta ativada, mas o SMTP falhou ao enviar boas-vindas.")
+        session["welcome_failed"] = True
+    return redirect(url_for("account_created"))
+
+
+@app.get("/conta-criada")
+def account_created():
+    if not session.get("account_created"):
+        return redirect(url_for("login"))
+    return render_template("conta_criada.html", welcome_failed=session.pop("welcome_failed", False))
 
 
 @app.get("/dashboard")

@@ -550,13 +550,13 @@
 
 
 
-                <form method="post" action="{{ url_for('login_post') }}">
+                <form method="post" action="/login">
 
 
                     <div class="form-group">
 
                         <label for="usuario">
-                            Usuário
+                            Usuário ou e-mail
                         </label>
 
                         <div class="input">
@@ -569,7 +569,8 @@
                                 type="text"
                                 id="usuario"
                                 name="usuario"
-                                placeholder="Digite seu usuário"
+                                placeholder="Digite seu usuário ou e-mail"
+                                autocomplete="username"
                                 required
                             >
 
@@ -670,6 +671,8 @@
 
 
     <script>
+        document.getElementById("flashMessage").textContent =
+            new URLSearchParams(window.location.search).get("erro") || "";
 
         function mostrarSenha() {
 

@@ -349,10 +349,10 @@
 
         </div>
         
-                <div class="flash">{{ get_flashed_messages() | join(' ') }}</div>
+                <div class="flash" id="flashMessage"></div>
 
 
-        <form method="post" action="{{ url_for('register_post') }}">
+        <form id="registerForm" method="post" action="/cadastro">
 
 
             <div class="form-grid">
@@ -374,7 +374,6 @@
                             id="nome"
                             name="nome"
                             placeholder="Digite seu nome completo"
-                            value="{{ form_data.get('nome', '') }}"
                             required
                         >
 
@@ -399,7 +398,6 @@
                             id="usuario"
                             name="usuario"
                             placeholder="Crie seu usuário"
-                            value="{{ form_data.get('usuario', '') }}"
                             required
                         >
 
@@ -425,7 +423,6 @@
                             id="email"
                             name="email"
                             placeholder="Digite seu e-mail"
-                            value="{{ form_data.get('email', '') }}"
                             required
                         >
 
@@ -518,23 +515,23 @@
                             required
                         >
 
-                            <option value="" {% if not form_data.get('setor') %}selected{% endif %}>
+                            <option value="" selected>
                                 Selecione seu setor
                             </option>
 
-                            <option value="operacional" {% if form_data.get('setor') == 'operacional' %}selected{% endif %}>
+                            <option value="operacional">
                                 Operacional
                             </option>
 
-                            <option value="vendas" {% if form_data.get('setor') == 'vendas' %}selected{% endif %}>
+                            <option value="vendas">
                                 Vendas
                             </option>
 
-                            <option value="administrativo" {% if form_data.get('setor') == 'administrativo' %}selected{% endif %}>
+                            <option value="administrativo">
                                 Administrativo
                             </option>
 
-                            <option value="gerencia" {% if form_data.get('setor') == 'gerencia' %}selected{% endif %}>
+                            <option value="gerencia">
                                 Gerência
                             </option>
 
@@ -558,7 +555,7 @@
         </form>
 
         <a
-            href="{{ url_for('login') }}"
+            href="index.html"
             class="voltar"
         >
             ← Voltar para o login
@@ -569,6 +566,105 @@
 
 
     <script>
+
+        const registerStorageKey = "lions-register-form";
+        const preservedFields = [
+            "nome",
+            "usuario",
+            "email",
+            "setor"
+        ];
+
+
+        function restoreRegisterFields() {
+
+            const saved =
+                JSON.parse(
+                    sessionStorage.getItem(
+                        registerStorageKey
+                    ) || "{}"
+                );
+
+
+            preservedFields.forEach(
+                id => {
+
+                    if (saved[id]) {
+
+                        document.getElementById(id).value =
+                            saved[id];
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        function showRegisterMessage() {
+
+            const message =
+                new URLSearchParams(
+                    window.location.search
+                ).get("erro");
+
+
+            if (!message) {
+
+                return;
+
+            }
+
+
+            const element =
+                document.getElementById(
+                    "flashMessage"
+                );
+
+
+            element.textContent = message;
+
+        }
+
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
+
+                restoreRegisterFields();
+                showRegisterMessage();
+
+
+                document.getElementById(
+                    "registerForm"
+                ).addEventListener(
+                    "submit",
+                    () => {
+
+                        const data = {};
+
+
+                        preservedFields.forEach(
+                            id => {
+
+                                data[id] =
+                                    document.getElementById(id).value;
+
+                            }
+                        );
+
+
+                        sessionStorage.setItem(
+                            registerStorageKey,
+                            JSON.stringify(data)
+                        );
+
+                    }
+                );
+
+            }
+        );
 
         function mostrarSenha(id, elemento) {
 

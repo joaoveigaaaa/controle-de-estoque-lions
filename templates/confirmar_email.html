@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmar e-mail | Lions Seminovos</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; font-family:Arial,sans-serif; background:#f4f5f7; }
+        main { width:min(440px,100%); padding:38px; border-radius:18px; color:#fff; background:#e60000; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.15); }
+        img { width:135px; margin-bottom:24px; }
+        h1 { margin:0 0 10px; font-size:28px; }
+        p { line-height:1.5; }
+        input { width:100%; height:52px; border:0; border-radius:9px; margin:8px 0 14px; padding:0 14px; font-size:15px; }
+        input[name="code"] { letter-spacing:7px; font-weight:bold; text-align:center; }
+        button { width:100%; height:52px; border:0; border-radius:9px; background:#fff; color:#e60000; font-size:15px; font-weight:bold; cursor:pointer; }
+        a { color:white; display:inline-block; margin-top:22px; }
+        .notice { background:#ffffff22; border-radius:8px; padding:12px; }
+        .notice:empty { display:none; }
+        button:disabled { opacity:.65; cursor:wait; }
+        .secondary { margin-top:14px; background:transparent; color:white; border:1px solid #ffffff88; }
+        label { display:block; text-align:left; margin-top:12px; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/lions.png" alt="Lions Seminovos">
+        <h1>Confirme seu e-mail</h1>
+        <p>Digite o código de 6 dígitos recebido no seu e-mail. Ele expira em 10 minutos. Confira também a pasta de spam.</p>
+        <p id="notice" class="notice" role="status" aria-live="polite"></p>
+        <form method="post" action="/confirmar-email">
+            <label for="email">E-mail cadastrado</label>
+            <input id="email" type="email" placeholder="Carregando…" readonly>
+            <label for="code">Código de confirmação</label>
+            <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+            <button type="submit">Confirmar conta</button>
+        </form>
+        <form method="post" action="/reenviar-codigo">
+            <button type="submit" class="secondary">Reenviar código</button>
+        </form>
+        <a href="/index.html">← Voltar para o login</a>
+    </main>
+    <script>
+        const params = new URLSearchParams(location.search);
+        const notice = document.getElementById('notice');
+        notice.textContent = params.get('erro') || (params.has('enviado') ? 'Código enviado! Confira sua caixa de entrada.' : '');
+        fetch('/api/confirmacao').then(r => r.json()).then(data => {
+            document.getElementById('email').value = data.email;
+            if (!data.email) location.replace('/index.html?erro=' + encodeURIComponent('Entre com sua senha para continuar a confirmação.'));
+        }).catch(() => { notice.textContent = 'Não foi possível carregar o cadastro. Atualize a página.'; });
+        document.querySelectorAll('form').forEach(form => form.addEventListener('submit', () => {
+            const button = form.querySelector('button');
+            button.disabled = true;
+            button.textContent = 'Aguarde…';
+        }));
+        window.addEventListener('pageshow', () => document.querySelectorAll('button').forEach((button, index) => {
+            button.disabled = false;
+            button.textContent = index === 0 ? 'Confirmar conta' : 'Reenviar código';
+        }));
+    </script>
+</body>
+</html>
